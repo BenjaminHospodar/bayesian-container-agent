@@ -1,0 +1,5 @@
+# Host-side agent / simulator / experiments (Python 3.12 .venv, outside docker-compose)
+numpy>=2.1
+pandas>=2.2
+matplotlib>=3.9
+pytest>=8

@@ -1,0 +1,59 @@
+# Secrets & local environment
+.env
+
+# Runtime & media mounts
+media/
+faultdisk/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Experiment & evaluation outputs (keep committed summary results/figures explicit)
+*.log
+/tmp/
+artifacts/raw/
+
+# LaTeX build artifacts (keep report/*.pdf and sources)
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.out
+report/*.synctex.gz
+report/*.toc
+report/*.lof
+report/*.lot
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+
+# OS / Editor
+.DS_Store
+.cursor/
+
+# Markdown — only README is tracked
+*.md
+!README.md
+
+# Fault-injection runtime (LXC only)
+faults/logs/
+faults/data/
+faults/state/
+
+# Agent / experiment run artifacts (audit logs, per-row outputs). Summaries + figures are committed.
+runs/
+experiments/results/**/rows.csv
+experiments/results/**/episodes.csv
