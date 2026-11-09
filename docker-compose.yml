@@ -1,0 +1,190 @@
+# Self-healing agent testbed: managed services + observability.
+# The agent itself runs OUTSIDE this file (see README) so it can't take itself down
+# when it restarts/updates the stack.
+#
+# Labels used by the agent (discovered via the Docker API, so new containers
+# get picked up without rule changes):
+#   selfheal.managed=true          -> agent monitors + may act on it
+#   selfheal.priority=high|low     -> who gets protected / who gets throttled
+#   selfheal.depends_on=a,b        -> edges in the Bayesian network / dependency graph
+
+name: selfheal
+
+x-managed-restart: &restart
+  # Docker's restart policy is one of your baselines. Keep it "no" when the agent
+  # is being evaluated, set RESTART_POLICY=unless-stopped for the baseline runs.
+  restart: ${RESTART_POLICY:-no}
+
+networks:
+  app: {}        # webapp <-> postgres/redis
+  monitoring: {} # prometheus <-> exporters
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  jellyfin-config: {}
+  jellyfin-cache: {}
+  prometheus-data: {}
+  grafana-data: {}
+
+services:
+  # ---------------------------------------------------------------- app stack
+  webapp:
+    <<: *restart
+    build: ./webapp
+    image: selfheal-webapp:${WEBAPP_TAG:-v1}   # rollback = change tag + `up -d webapp`
+    ports: ["8080:8000"]
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/app
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [app, monitoring]
+    cpus: 1.0
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health',timeout=2).status==200 else 1)"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    labels:
+      selfheal.managed: "true"
+      selfheal.priority: high
+      selfheal.depends_on: postgres,redis
+
+  postgres:
+    <<: *restart
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: app
+    volumes:
+      # PGDATA_SOURCE=/srv/faultdisk/pgdata in .env once the fault disk exists
+      - ${PGDATA_SOURCE:-pgdata}:/var/lib/postgresql/data
+    networks: [app, monitoring]
+    cpus: 1.0
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    labels:
+      selfheal.managed: "true"
+      selfheal.priority: high
+
+  redis:
+    <<: *restart
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes: [redisdata:/data]
+    networks: [app, monitoring]
+    cpus: 0.5
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    labels:
+      selfheal.managed: "true"
+      selfheal.priority: high
+
+  jellyfin:
+    <<: *restart
+    image: jellyfin/jellyfin:10.10.7
+    ports: ["8096:8096"]
+    volumes:
+      - jellyfin-config:/config
+      - jellyfin-cache:/cache
+      # Media: a local dir, or an NFS mount on the LXC (for the stale-NFS fault)
+      - ${MEDIA_DIR:-./media}:/media:ro
+    networks: [monitoring]
+    cpus: 2.0          # agent throttles this down with `docker update --cpus`
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8096/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    labels:
+      selfheal.managed: "true"
+      selfheal.priority: low
+
+  # ------------------------------------------------------------ observability
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks: [monitoring]
+    restart: unless-stopped
+
+  cadvisor:
+    # >= v0.53 needed: Docker 29 uses the containerd image store, which older
+    # cAdvisor can't read (it then reports no per-container metrics at all).
+    image: ghcr.io/google/cadvisor:v0.57.0
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=2s           # cAdvisor adds up to 100% jitter -> 2-4s, under the 5s scrape
+      - --allow_dynamic_housekeeping=false   # else it backs off to ~10-60s when idle
+      - --store_container_labels=true   # exposes selfheal.* labels on metrics
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks: [monitoring]
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    command: ["--path.rootfs=/host"]
+    volumes: ["/:/host:ro,rslave"]
+    pid: host
+    networks: [monitoring]
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_NAME: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/app?sslmode=disable
+    networks: [monitoring]
+    restart: unless-stopped
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.67.0
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    networks: [monitoring]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    networks: [monitoring]
+    restart: unless-stopped
+
+  # ------------------------------------------------------------- traffic
+  # Steady background traffic (~5 req/s) so latency / error-rate signals exist.
+  # Not labelled selfheal.managed: the agent should ignore it.
+  loadgen:
+    image: curlimages/curl:8.11.1
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do curl -s -o /dev/null --max-time 5 http://webapp:8000/; sleep ${LOADGEN_SLEEP:-0.2}; done"]
+    networks: [monitoring]
+    restart: unless-stopped

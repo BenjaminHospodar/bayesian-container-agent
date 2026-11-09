@@ -39,3 +39,21 @@ pct set <CTID> --mp0 local-lvm:2,mp=/srv/faultdisk   # 2 GB
 
 then set `PGDATA_SOURCE=/srv/faultdisk/pgdata` in `.env` and `docker compose up -d postgres`
 (this starts Postgres with a fresh, empty database on that disk).
+
+Deployed at `root@10.0.0.224:/opt/selfheal` (unprivileged Debian 13 LXC, 2 cores, 4 GB).
+
+```bash
+cp .env.example .env    # set passwords
+mkdir -p media
+docker compose up -d --build
+docker compose ps       # everything should go healthy
+```
+
+| Service    | URL                    |
+|------------|------------------------|
+| webapp     | http://LXC_IP:8080     |
+| Jellyfin   | http://LXC_IP:8096     |
+| Prometheus | http://LXC_IP:9090     |
+| Grafana    | http://LXC_IP:3000     |
+
+Grafana dashboards are provisioned from `grafana/dashboards/` (folder **Self-Healing**):
