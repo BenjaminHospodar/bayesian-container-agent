@@ -1,0 +1,14 @@
+apiVersion: 1
+# Recreated on every start so the uid below always wins (an earlier version had none).
+deleteDatasources:
+  - name: Prometheus
+    orgId: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus          # dashboards reference this uid
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 5s       # match the scrape interval
