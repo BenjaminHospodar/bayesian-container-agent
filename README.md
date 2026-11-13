@@ -67,3 +67,44 @@ Grafana dashboards are provisioned from `grafana/dashboards/` (folder **Self-Hea
 `loadgen` sends ~5 req/s to the webapp so latency and error-rate signals always exist
 (`LOADGEN_SLEEP` in `.env` to change it).
 ## 4. Fault injection (`faults/inject.py`)
+| `bad_deploy` | roll out `selfheal-webapp:v2` (regression baked into the image) | ~`error_rate` of requests 500, image label changes | roll back to v1 |
+| `traffic_spike` | sidecar with N concurrent curl loops | req/s ↑, latency ↑ | nothing to fix: protect webapp until it passes |
+| `jellyfin_stream` | sidecar acting as 1–3 viewers streaming the lecture videos; `mode=transcode` (Jellyfin re-encodes to 480/720p with software ffmpeg) or `direct` (original file, ~0.5 Mbps) | transcode: jellyfin CPU at its 2-core limit = whole LXC, webapp slows; plus jellyfin net-out, disk reads, ffmpeg log lines | **throttle jellyfin**; restarting it cuts off the viewers |
+| `disk_full` | fill `/srv/faultdisk` (refuses to run without it, see §1) | postgres write errors | free space |
+
+`traffic_spike` and `jellyfin_stream` are **legitimate load** (`legit: true` in the logs,
+`legit_load=1` in the CSVs): nothing is broken, so disruptive actions should be scored as harmful.
+`jellyfin_stream` needs `JELLYFIN_API_KEY` in `.env` (Jellyfin → Dashboard → API Keys).
+
+`reset` also rebuilds the webapp's `visits` table at a fixed 1.8M rows (`VISITS_BASELINE_ROWS`,
+~1.4 s). Every request runs `SELECT count(*)` on it, so its size sets the healthy latency: left
+alone it grows ~430k rows/day (4.7M rows had pushed p95 from ~0.06 s to ~0.24 s); emptied, p95
+drops to ~0.015 s, faster than anything in the training data. 1.8M rows is the size during the
+collection runs, so every episode starts from the baseline the agent was trained on.
+### Seeded scenario runs (ground truth for training / evaluation)
+
+```bash
+./faults/inject.py run --seed 42 --episodes 30 --duration 120
+RESTART_POLICY=unless-stopped ./faults/inject.py run --seed 42 --episodes 30   # Docker-restart baseline
+```
+
+Each episode: `reset` → healthy warm-up → inject 1 fault (2 with `--combo-prob`, default
+0.2) with seeded params → probe the webapp every second until every fault is **no longer in
+effect and** the webapp is healthy for 5 probes (= recovered), or `--duration` runs out → revert
+leftovers. The same seed always gives the same scenario sequence, so every agent/baseline sees
+identical episodes. One JSON line per episode goes to `faults/logs/episodes.jsonl`:
+
+```json
+{"episode": "seed42-...-ep003", "causes": ["net_partition:redis"], "faults": [...params, injected_at...],
+ "t_start": ..., "recovered_at": ..., "mttr_s": 7.4, "timed_out": false, "downtime_s": 6.1,
+ "samples": [{"t": ..., "ok": false, "lat": 0.012}, ...]}
+```
+
+`causes` is the ground-truth label for the diagnosis model; pull the matching metrics from
+Prometheus with `query_range` over `[t_start, recovered_at]`. "In effect" is checked per
+fault (e.g. hog pids alive, qdisc present, image tag v2), so a fix counts however the agent
+achieved it. `run` excludes `disk_full` unless named in `--faults`.
+## 5. Training data (`faults/collect.py`)
+
+Two steps: a collection run with **no agent** (so each fault stays in effect for the whole
+window and produces consistent symptoms), then the collector, which pairs every episode's
