@@ -108,3 +108,71 @@ achieved it. `run` excludes `disk_full` unless named in `--faults`.
 
 Two steps: a collection run with **no agent** (so each fault stays in effect for the whole
 window and produces consistent symptoms), then the collector, which pairs every episode's
+
+```bash
+# ~110 s/episode -> ~30/hour. Run it overnight under nohup so an SSH drop doesn't kill it.
+nohup ./faults/inject.py run --seed 100 --episodes 300 --duration 60 --warmup 40 \
+      --cooldown 5 --hold --null-prob 0.15 > faults/logs/collect-run.out 2>&1 &
+
+./faults/collect.py --report      # -> faults/data/steps.csv, faults/data/episodes.csv
+```
+
+- `--hold` keeps every episode the full `--duration`; `--null-prob` adds fault-free episodes;
+  `--warmup 40` gives each episode clean pre-fault rows (the collector uses 30 s windows).
+- The runner saves each container's logs to `faults/logs/raw/<episode>/` **before** reverting,
+  because `bad_config`/`bad_deploy` recreate the webapp container and its logs vanish with it.
+
+**`steps.csv`**: one row every 5 s, the features the agent would see at that moment over a
+trailing 30 s window, plus the label:
+
+| Columns | Meaning |
+|---|---|
+| `episode, seed, t, t_since_inject` | where the row came from |
+| `phase` | `pre` (healthy warm-up, label `none`), `onset` (window straddles the injection), `fault` |
+| `label`, `fault_types`, `fault_targets`, `n_faults`, `legit_load` | ground truth, e.g. `net_partition:redis`; `legit_load=1` for user load, not a defect |
+| `<svc>_running, _cpu_pct, _cpu_throttled, _mem_pct, _mem_slope_pm, _restarts, _net_rx_bps, _net_tx_bps, _disk_read_bps, _disk_write_bps` | per container (cAdvisor), % of its limit where relevant |
+| `webapp_req_rate, _err_ratio, _p50_s, _p95_s` | user-facing symptoms (empty when the webapp is down) |
+| `pg_connections, pg_xact_rate, redis_used_vs_maxmemory, redis_ops_rate, redis_evicted_rate, redis_rejected_rate` | dependency internals |
+| `lxc_cpu_cores, lxc_mem_pct, lxc_disk_pct` | the whole LXC |
+| `<svc>_log_<pattern>` | log lines in the window matching `conn_refused, timeout, auth_failed, dns_fail, oom, disk_full, http_5xx, transcode, error` |
+| `probe_ok_ratio, probe_lat_mean_s` | the runner's own 1 s webapp probes |
+
+An empty cell means the signal **vanished** (e.g. a crashed container has no cAdvisor series, a
+hung webapp exports no latency). That's informative: treat it as its own `missing` state when
+discretizing rather than dropping the row.
+
+**`episodes.csv`**: one row per episode with `<feature>_mean` / `<feature>_max` over its
+`fault` rows: handy for quick models and leave-one-fault-type-out splits (group by `fault_types`).
+
+`--report` prints, per cause, the features that deviate most from normal (z-score against the
+`none` rows): a sanity check that the faults have distinguishable signatures before you
+discretize the features and fit the Bayesian network.
+
+Committed labeled exports: `faults/data/steps.csv` and `faults/data/episodes.csv` (regenerate with `faults/collect.py`).
+## 3. Things the agent will use
+
+Containers are named `selfheal-<service>-1`. cAdvisor metrics also carry
+`container_label_selfheal_priority` and `container_label_com_docker_compose_service`.
+
+
+- **Observations:** query Prometheus' HTTP API (`/api/v1/query`), e.g.
+  - `rate(container_cpu_usage_seconds_total{name="selfheal-webapp-1"}[30s])`
+  - `container_memory_working_set_bytes{name="selfheal-postgres-1"}`
+  - `histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[30s]))`
+  - `sum(rate(http_requests_total{status=~"5.."}[30s]))`
+  - container logs via the Docker SDK (`container.logs(since=...)`)
+- **Dependency graph / priorities:** read the `selfheal.*` labels via the Docker SDK.
+  New containers with those labels are picked up automatically.
+- **Actions:**
+  - restart: `docker restart selfheal-<svc>-1`
+  - throttle: `docker update --cpus 0.5 selfheal-jellyfin-1`
+  - clear cache: `docker exec selfheal-redis-1 redis-cli FLUSHALL`
+  - rollback: `WEBAPP_TAG=v1 docker compose up -d webapp`
+  - update: `docker compose pull <svc> && docker compose up -d <svc>`
+
+Run the agent **outside** this compose project (on the LXC directly in a venv, or
+as its own compose file mounting `/var/run/docker.sock`), so remediating the stack
+never kills the agent.
+## 6. The agent (BN diagnosis + MEU remediation)
+
+Code: `agent/` (discovery, features, discretizer, Bayesian network + forward filter, MEU planner, live observer/actuators, loop), `simulator/`, `baselines/`, `experiments/`, `tests/`. Runs from a host-side Python 3.12 `.venv`, **outside** `docker-compose.yml`.
