@@ -176,3 +176,5 @@ never kills the agent.
 ## 6. The agent (BN diagnosis + MEU remediation)
 
 Code: `agent/` (discovery, features, discretizer, Bayesian network + forward filter, MEU planner, live observer/actuators, loop), `simulator/`, `baselines/`, `experiments/`, `tests/`. Runs from a host-side Python 3.12 `.venv`, **outside** `docker-compose.yml`.
+
+Committed labeled exports: `faults/data/steps.csv` and `faults/data/episodes.csv` (regenerate with `faults/collect.py`).
