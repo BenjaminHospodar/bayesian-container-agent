@@ -178,3 +178,27 @@ never kills the agent.
 Code: `agent/` (discovery, features, discretizer, Bayesian network + forward filter, MEU planner, live observer/actuators, loop), `simulator/`, `baselines/`, `experiments/`, `tests/`. Runs from a host-side Python 3.12 `.venv`, **outside** `docker-compose.yml`.
 
 Committed labeled exports: `faults/data/steps.csv` and `faults/data/episodes.csv` (regenerate with `faults/collect.py`).
+Runs on the LXC as root, standard-library Python only. Every injection is logged to
+`faults/logs/injections.jsonl` and drawn on the Grafana dashboard as an orange region
+(injection → revert).
+
+```bash
+cd /opt/selfheal
+./faults/inject.py prepare                 # once: builds selfheal-faulttools + webapp:v2
+./faults/inject.py list                    # catalog, targets, default params
+./faults/inject.py inject memory_leak -t webapp -p chunk_mb=32
+./faults/inject.py status                  # is each fault still in effect? webapp OK?
+./faults/inject.py revert                  # undo all active faults (or pass ids)
+./faults/inject.py reset                   # force everything back to baseline
+./faults/inject.py inject net_delay -t postgres -d 60   # auto-revert after 60s
+```
+
+| Fault | How | Typical symptom | Fixed by |
+|---|---|---|---|
+| `crash` | SIGKILL the main process from the host (a real crash: restart policy applies) | `up=0`, connection refused | start/restart |
+| `hang` | `docker pause` | requests time out, CPU drops to 0, no crash | unpause / restart |
+| `cpu_spike` | busy loops *inside* the target (charged to its cgroup) | target CPU at its limit; on jellyfin, LXC contention | kill hogs, restart, or throttle (`docker update --cpus`) |
+| `memory_leak` | holder processes inside the target, +`chunk_mb` every `step_s` | memory % of limit climbs → OOM kill | restart before OOM |
+| `cache_full` | redis `noeviction` + filled to maxmemory | webapp 500s (redis OOM errors), redis memory flat at 100% | `FLUSHALL` (cheap) or restart |
+| `net_delay` | `tc netem` delay/jitter/loss in the target's netns | latency ↑, partial timeouts | restart target (clears qdisc) |
+| `net_partition` | disconnect target from all its networks | 500s, exporter `*_up=0`, container itself looks fine | reconnect / restart |
