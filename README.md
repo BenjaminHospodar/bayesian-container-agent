@@ -202,3 +202,14 @@ cd /opt/selfheal
 | `cache_full` | redis `noeviction` + filled to maxmemory | webapp 500s (redis OOM errors), redis memory flat at 100% | `FLUSHALL` (cheap) or restart |
 | `net_delay` | `tc netem` delay/jitter/loss in the target's netns | latency ↑, partial timeouts | restart target (clears qdisc) |
 | `net_partition` | disconnect target from all its networks | 500s, exporter `*_up=0`, container itself looks fine | reconnect / restart |
+## 6. The agent (BN diagnosis + MEU remediation)
+
+Code: `agent/` (discovery, features, discretizer, Bayesian network + forward filter, MEU planner, live observer/actuators, loop), `simulator/`, `baselines/`, `experiments/`, `tests/`. Runs from a host-side Python 3.12 `.venv`, **outside** `docker-compose.yml`.
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/pytest -q                                   # unit + simulator tests
+
+.venv/bin/python -m experiments.fit_cpts              # steps.csv -> agent/artifacts/model.json
+```
+
