@@ -211,5 +211,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest -q                                   # unit + simulator tests
 
 .venv/bin/python -m experiments.fit_cpts              # steps.csv -> agent/artifacts/model.json
+.venv/bin/python -m experiments.diagnosis_cv          # 5-fold-by-episode accuracy + confusion matrix
+.venv/bin/python -m experiments.lofo                  # leave-one-fault-type-out
 ```
 
