@@ -219,3 +219,6 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 Results (tables + figures) land in `experiments/results/<experiment>/`.
+
+
+`./faults/inject.py run --slo-recovery` scores legit-load episodes on webapp SLO recovery. The deploy workflow rsync excludes `.venv/` and `runs/` on the LXC.
