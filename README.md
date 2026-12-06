@@ -213,5 +213,9 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m experiments.fit_cpts              # steps.csv -> agent/artifacts/model.json
 .venv/bin/python -m experiments.diagnosis_cv          # 5-fold-by-episode accuracy + confusion matrix
 .venv/bin/python -m experiments.lofo                  # leave-one-fault-type-out
+.venv/bin/python -m experiments.run_policies --seeds 0 1 2 3 4   # BN+MEU vs 3 baselines (sim)
+.venv/bin/python -m simulator.run --fault hang:postgres --audit runs/sim.jsonl   # one scenario
+.venv/bin/python -m experiments.plots timeline runs/sim.jsonl --out timeline.png
 ```
 
+Results (tables + figures) land in `experiments/results/<experiment>/`.
