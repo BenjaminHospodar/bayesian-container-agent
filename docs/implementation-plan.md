@@ -1,7 +1,7 @@
 # COMP 3106 — Remaining Implementation Plan
 
 **As of:** Mon Dec 7, 2026 (America/Toronto)  
-**Urgency:** Live demo window is **Dec 7–11**; implementation + report due **Dec 11**. Infra/testbed is done; **all AI + evaluation packages are still missing**. Training CSVs from the LXC are landing soon — plan assumes they arrive mid-week and must not block BN scaffolding.
+**Urgency:** Live demo window is **Dec 7–11**; implementation + report due **Dec 11**. Infra/testbed is done; **all AI + evaluation packages are still missing**. Training CSVs **already on `main`** (`faults/data/{steps,episodes}.csv` + `collect-report.txt`, commit `cdc70e2`) — CPT learning can start immediately.
 
 **Source of truth:** `AGENTS.md` (repo root). Proposal PDF: Project store `uploads/COMP 3106 - Project Proposal (2).pdf`.  
 **Repo:** [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (infra currently at repo root; create `agent/`, `simulator/`, `baselines/`, `experiments/`, `tests/` as siblings).
@@ -17,7 +17,7 @@
 | **§1 Background / objectives** | Done (scope locked) | Live multi-container stack, dynamic `selfheal.*` labels, rollback/throttle targets documented | Agent that actually monitors + remediates |
 | **§2 BN diagnosis** | **Left** | Label DAG documented; no Python BN | `agent/discovery.py`, `agent/bn_diagnosis.py`, observers, smoothed CPTs, sequential posteriors |
 | **§2 MEU actions** | **Left** | Action catalog in README/AGENTS | `agent/meu_planner.py` + `agent/actuators/` (`noop`, flush, throttle, restart, rollback, cleanup) |
-| **§3 Dataset / environment** | **Infra done; sim + CPT learn Left** | Compose testbed, Prometheus/Grafana, `faults/inject.py` (12 faults + seeded `run`), `faults/collect.py` → CSVs; teammate pushing training data soon | `simulator/` cascading-fault engine; CPT fit from sim + live CSVs; sim↔real adapter |
+| **§3 Dataset / environment** | **Infra + live CSVs done; sim + CPT learn Left** | Compose testbed, Prometheus/Grafana, `faults/inject.py` (12 faults + seeded `run`), `faults/collect.py`; **`faults/data/steps.csv` + `episodes.csv` on main (`cdc70e2`)** | `simulator/` cascading-fault engine; CPT fit from sim + live CSVs; sim↔real adapter |
 | **§4 LOFO validation** | **Left** | Episode ground truth in `episodes.jsonl` / CSV labels | `experiments/lofo.py` + confusion matrices |
 | **§4 Three baselines** | **Left** | `RESTART_POLICY` toggle exists for Baseline 1 | `baselines/{docker_restart,threshold_rules,random_policy}.py` + shared seeded runner |
 | **§4 Metrics + sim-to-real** | **Left** | Runner already logs MTTR/downtime per episode | Aggregate mean±std: MTTR, RCA accuracy, unnecessary actions, downtime; sim-vs-live comparison plots |
@@ -35,7 +35,7 @@ Priority order is critical path to a runnable demo, then rubric numbers for the 
 
 | # | Slice | Owner | Depends on | Outcome | Target |
 |---|---|---|---|---|---|
-| **0** | Land training data on LXC; confirm `faults/data/steps.csv` + `episodes.csv` readable; snapshot schema | **Shamoun** (push) / Ben verify | Overnight `inject.py run` + `collect.py` | Feature columns match AGENTS/README §5 | **ASAP Dec 7–8** |
+| **0** | Land training data; confirm CSV schema | **Done (`cdc70e2`)** — Shamoun pushed; Ben/agent verify columns vs README §5 | — | `faults/data/steps.csv`, `episodes.csv`, `collect-report.txt` on main | **Done Dec 7** |
 | **1** | Scaffold packages + `EnvironmentBackend` protocol + discovery from Docker labels | **Ben** | — | Importable `agent/`, `simulator/`, stubs; `pytest` green for discovery | **Dec 7–8** |
 | **2** | Cascading-fault simulator + CPT learning (Laplace/Dirichlet) from sim + CSV | **Ben** (sim) / **Shamoun** (CPT fit on data) | Slice 1; Slice 0 preferred not blocking | Thousands of offline episodes; fitted CPTs artifact | **Dec 8** |
 | **3** | BN sequential inference + MEU planner + live observers/actuators | **Ben** | Slice 1–2 | Agent loop: evidence → posterior → \(a^*\) → act; JSONL audit log | **Dec 8–9** |
