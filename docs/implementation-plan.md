@@ -37,14 +37,14 @@ Priority order is critical path to a runnable demo, then rubric numbers for the 
 |---|---|---|---|---|---|
 | **0** | Land training data; confirm CSV schema | **Done (`cdc70e2`)** — Shamoun pushed; Ben/agent verify columns vs README §5 | — | `faults/data/steps.csv`, `episodes.csv`, `collect-report.txt` on main | **Done Dec 7** |
 | **1** | Scaffold packages + `EnvironmentBackend` protocol + discovery from Docker labels | **Ben** | — | Importable `agent/`, `simulator/`, stubs; `pytest` green for discovery | **Dec 7–8** |
-| **2** | Cascading-fault simulator + CPT learning (Laplace/Dirichlet) from sim + CSV | **Ben** (sim) / **Shamoun** (CPT fit on data) | Slice 1; Slice 0 preferred not blocking | Thousands of offline episodes; fitted CPTs artifact | **Dec 8** |
+| **2** | Cascading-fault simulator + CPT learning (Laplace/Dirichlet) from sim + CSV | **Ben** (sim) / **Shamoun** (CPT fit on data) | Slice 1; live CSVs ready (`faults/data/`) | Thousands of offline episodes; fitted CPTs artifact | **Dec 8** |
 | **3** | BN sequential inference + MEU planner + live observers/actuators | **Ben** | Slice 1–2 | Agent loop: evidence → posterior → \(a^*\) → act; JSONL audit log | **Dec 8–9** |
 | **4** | Three baselines + shared seeded experiment harness | **Shamoun** | Slice 1; thrash/restart policy from infra | Same seeds as `inject.py run` for fair compare | **Dec 9** |
 | **5** | LOFO + full metrics + sim-to-real plots | **Both** | Slices 2–4 | Tables/figures for report §results | **Dec 9–10** |
 | **6** | Live demo hardening + 8m script + report draft | **Both** | Slice 3–5 | Demo-ready LXC; PDF ≤10 pages | **Dec 10–11** |
 
 ### Parallelism note
-While Shamoun’s training CSV lands, Ben can implement Slice 1–2 against **synthetic simulator labels only**, then refit CPTs once CSVs arrive. Do not wait idle on data.
+Live CSVs are on main — fit CPTs from `faults/data/steps.csv` in parallel with building the simulator; still generate synthetic episodes for volume/LOFO stress.
 
 ---
 
