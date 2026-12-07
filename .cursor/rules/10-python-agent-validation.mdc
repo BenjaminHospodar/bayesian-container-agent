@@ -1,0 +1,24 @@
+---
+description: Python 3.12 standards for Bayesian Network diagnosis, MEU planning, simulator parity, and validation experiments
+globs: **/*.py
+alwaysApply: false
+---
+
+# Python Agent, Simulator & Validation Conventions
+
+- **Sim-to-Real Parity**: Share a common `EnvironmentBackend` protocol between `simulator/` and live Docker (`agent/observers/`, `agent/actuators/`) so `BNDiagnosis` and `MEUPlanner` execute identically offline and online.
+- **Bayesian Network Safety**: Always apply Laplace/Dirichlet smoothing (`alpha > 0`) during CPT estimation and normalize in log-space so unseen symptom combinations in **Leave-One-Fault-Type-Out (LOFO)** never underflow or zero out posteriors.
+- **Explainable Audit Logs**: Every agent step must record structured telemetry for demo & report timelines (`tick`, `evidence`, `posterior_by_cause`, `eu_by_action`, `chosen_action`, `ground_truth`).
+- **Deterministic Seeds**: Pass explicit `rng = np.random.default_rng(seed)` / `random.Random(seed)` across simulator episodes, fault injectors, and baselines (`docker_restart`, `threshold_rules`, `random_policy`); aggregate all metrics as **mean ± std** across seeds.
+
+```python
+# ❌ BAD: Hardcoded symptom restart & unsmoothed division
+if metrics["webapp_5xx_rate"] > 0.05:
+    docker_client.containers.get("selfheal-webapp-1").restart()
+
+# ✅ GOOD: Dynamic label discovery + smoothed posterior + MEU utility check
+posteriors = bn.update_beliefs(evidence)  # traces webapp 5xx upstream to postgres/bad_deploy
+best_action, eu_scores = meu_planner.select_action(posteriors, topology)
+logger.info("decision_step", extra={"posteriors": posteriors, "eu": eu_scores, "action": best_action})
+env.execute(best_action)
+```

@@ -1,0 +1,30 @@
+# Secrets & local environment
+.env
+
+# Runtime & media mounts
+media/
+faultdisk/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Experiment & evaluation outputs (keep committed summary results/figures explicit)
+*.log
+/tmp/
+artifacts/raw/
+
+# OS / Editor
+.DS_Store
+
+# Fault-injection runtime (LXC only)
+faults/logs/
+faults/data/
+faults/state/

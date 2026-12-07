@@ -1,0 +1,56 @@
+# Self-hosted runner on the LXC. Pulls main and updates the live stack.
+# The runner host must have rsync installed, and /opt/selfheal must be owned by
+# the runner user (ghrunner) so it can sync files and read .env.
+# Does not inject faults. Leaves .env, media/ and all fault-run output
+# (faults/logs, faults/data, faults/state) on the machine.
+name: Deploy infra
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**"
+      - ".github/workflows/deploy-infra.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-infra
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Refuse to deploy during a fault/collection run
+        run: |
+          if pgrep -af 'inject\.py (run|inject)'; then
+            echo "::error::a fault run is in progress on the LXC; re-run this job after it finishes"
+            exit 1
+          fi
+          if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])) else 1)' \
+               /opt/selfheal/faults/state/active.json 2>/dev/null; then
+            echo "::error::faults are still active (faults/state); run ./faults/inject.py reset first"
+            exit 1
+          fi
+
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Sync repo root to /opt/selfheal and recreate the stack
+        run: |
+          set -euo pipefail
+          # --delete mirrors git, so everything that is NOT in git but must survive
+          # a deploy has to be excluded here (secrets, media, collected training data).
+          rsync -a --delete \
+            --exclude .env \
+            --exclude media/ \
+            --exclude faults/logs/ \
+            --exclude faults/data/ \
+            --exclude faults/state/ \
+            --exclude __pycache__/ \
+            --exclude .git/ \
+            "$GITHUB_WORKSPACE/repo/" /opt/selfheal/
+          cd /opt/selfheal
+          docker compose up -d --build
