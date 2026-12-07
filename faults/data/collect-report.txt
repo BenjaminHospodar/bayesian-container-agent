@@ -1,0 +1,809 @@
+[1/340] seed200-20261126T213056-ep000: ['crash:postgres', 'traffic_spike:webapp'] -> 14 rows
+[2/340] seed200-20261126T213056-ep001: ['cpu_spike:webapp', 'cache_full:redis'] -> 15 rows
+[3/340] seed200-20261126T213056-ep002: ['hang:redis'] -> 14 rows
+[4/340] seed200-20261126T213056-ep003: ['hang:redis'] -> 14 rows
+[5/340] seed200-20261126T213056-ep004: ['bad_config:webapp'] -> 14 rows
+[6/340] seed200-20261126T213056-ep005: ['bad_config:webapp'] -> 14 rows
+[7/340] seed200-20261126T213056-ep006: ['hang:webapp'] -> 14 rows
+[8/340] seed200-20261126T213056-ep007: ['net_delay:postgres'] -> 14 rows
+[9/340] seed200-20261126T213056-ep008: ['crash:redis'] -> 14 rows
+[10/340] seed200-20261126T213056-ep009: ['bad_config:webapp'] -> 15 rows
+[11/340] seed200-20261126T213056-ep010: ['none'] -> 14 rows
+[12/340] seed200-20261126T213056-ep011: ['bad_deploy:webapp'] -> 15 rows
+[13/340] seed200-20261126T213056-ep012: ['bad_deploy:webapp'] -> 14 rows
+[14/340] seed200-20261126T213056-ep013: ['none'] -> 13 rows
+[15/340] seed200-20261126T213056-ep014: ['hang:postgres'] -> 14 rows
+[16/340] seed200-20261126T213056-ep015: ['cache_full:redis'] -> 15 rows
+[17/340] seed200-20261126T213056-ep016: ['none'] -> 14 rows
+[18/340] seed200-20261126T213056-ep017: ['cache_full:redis'] -> 14 rows
+[19/340] seed200-20261126T213056-ep018: ['net_partition:postgres'] -> 14 rows
+[20/340] seed200-20261126T213056-ep019: ['crash:postgres'] -> 14 rows
+[21/340] seed200-20261126T213056-ep020: ['hang:webapp'] -> 13 rows
+[22/340] seed200-20261126T213056-ep021: ['crash:webapp'] -> 14 rows
+[23/340] seed200-20261126T213056-ep022: ['cache_full:redis'] -> 15 rows
+[24/340] seed200-20261126T213056-ep023: ['none'] -> 14 rows
+[25/340] seed200-20261126T213056-ep024: ['bad_config:webapp', 'net_partition:redis'] -> 14 rows
+[26/340] seed200-20261126T213056-ep025: ['traffic_spike:webapp'] -> 14 rows
+[27/340] seed200-20261126T213056-ep026: ['none'] -> 14 rows
+[28/340] seed200-20261126T213056-ep027: ['none'] -> 14 rows
+[29/340] seed200-20261126T213056-ep028: ['hang:postgres'] -> 14 rows
+[30/340] seed200-20261126T213056-ep029: ['net_partition:redis'] -> 13 rows
+[31/340] seed200-20261126T213056-ep030: ['none'] -> 14 rows
+[32/340] seed200-20261126T213056-ep031: ['memory_leak:postgres'] -> 14 rows
+[33/340] seed200-20261126T213056-ep032: ['memory_leak:redis'] -> 14 rows
+[34/340] seed200-20261126T213056-ep033: ['crash:webapp'] -> 14 rows
+[35/340] seed200-20261126T213056-ep034: ['bad_deploy:webapp', 'crash:postgres'] -> 14 rows
+[36/340] seed200-20261126T213056-ep035: ['none'] -> 14 rows
+[37/340] seed200-20261126T213056-ep036: ['none'] -> 14 rows
+[38/340] seed200-20261126T213056-ep037: ['crash:postgres'] -> 14 rows
+[39/340] seed200-20261126T213056-ep038: ['hang:postgres'] -> 14 rows
+[40/340] seed200-20261126T213056-ep039: ['crash:jellyfin'] -> 14 rows
+[41/340] seed200-20261126T213056-ep040: ['traffic_spike:webapp', 'cpu_spike:postgres'] -> 15 rows
+[42/340] seed200-20261126T213056-ep041: ['cpu_spike:redis'] -> 14 rows
+[43/340] seed200-20261126T213056-ep042: ['traffic_spike:webapp'] -> 14 rows
+[44/340] seed200-20261126T213056-ep043: ['net_partition:redis'] -> 14 rows
+[45/340] seed200-20261126T213056-ep044: ['memory_leak:postgres', 'traffic_spike:webapp'] -> 14 rows
+[46/340] seed200-20261126T213056-ep045: ['traffic_spike:webapp'] -> 14 rows
+[47/340] seed200-20261126T213056-ep046: ['traffic_spike:webapp', 'net_delay:postgres'] -> 14 rows
+[48/340] seed200-20261126T213056-ep047: ['bad_deploy:webapp'] -> 14 rows
+[49/340] seed200-20261126T213056-ep048: ['crash:postgres', 'bad_config:webapp'] -> 14 rows
+[50/340] seed200-20261126T213056-ep049: ['bad_deploy:webapp', 'cache_full:redis'] -> 14 rows
+[51/340] seed200-20261126T213056-ep050: ['bad_config:webapp'] -> 14 rows
+[52/340] seed200-20261126T213056-ep051: ['cpu_spike:redis'] -> 14 rows
+[53/340] seed200-20261126T213056-ep052: ['hang:webapp'] -> 14 rows
+[54/340] seed200-20261126T213056-ep053: ['cache_full:redis', 'cpu_spike:webapp'] -> 15 rows
+[55/340] seed200-20261126T213056-ep054: ['bad_config:webapp'] -> 14 rows
+[56/340] seed200-20261126T213056-ep055: ['crash:webapp', 'memory_leak:jellyfin'] -> 14 rows
+[57/340] seed200-20261126T213056-ep056: ['bad_config:webapp'] -> 14 rows
+[58/340] seed200-20261126T213056-ep057: ['memory_leak:postgres'] -> 14 rows
+[59/340] seed200-20261126T213056-ep058: ['none'] -> 14 rows
+[60/340] seed200-20261126T213056-ep059: ['bad_config:webapp'] -> 14 rows
+[61/340] seed200-20261126T213056-ep060: ['traffic_spike:webapp'] -> 14 rows
+[62/340] seed200-20261126T213056-ep061: ['memory_leak:postgres'] -> 14 rows
+[63/340] seed200-20261126T213056-ep062: ['bad_deploy:webapp'] -> 15 rows
+[64/340] seed200-20261126T213056-ep063: ['hang:redis'] -> 14 rows
+[65/340] seed200-20261126T213056-ep064: ['cpu_spike:postgres'] -> 14 rows
+[66/340] seed200-20261126T213056-ep065: ['bad_config:webapp'] -> 14 rows
+[67/340] seed200-20261126T213056-ep066: ['net_partition:postgres'] -> 14 rows
+[68/340] seed200-20261126T213056-ep067: ['bad_deploy:webapp'] -> 15 rows
+[69/340] seed200-20261126T213056-ep068: ['memory_leak:postgres'] -> 14 rows
+[70/340] seed200-20261126T213056-ep069: ['traffic_spike:webapp', 'crash:jellyfin'] -> 14 rows
+[71/340] seed200-20261126T213056-ep070: ['traffic_spike:webapp'] -> 15 rows
+[72/340] seed200-20261126T213056-ep071: ['cache_full:redis'] -> 15 rows
+[73/340] seed200-20261126T213056-ep072: ['hang:postgres'] -> 14 rows
+[74/340] seed200-20261126T213056-ep073: ['none'] -> 14 rows
+[75/340] seed200-20261126T213056-ep074: ['hang:postgres'] -> 14 rows
+[76/340] seed200-20261126T213056-ep075: ['bad_deploy:webapp'] -> 14 rows
+[77/340] seed200-20261126T213056-ep076: ['cache_full:redis'] -> 15 rows
+[78/340] seed200-20261126T213056-ep077: ['memory_leak:postgres'] -> 14 rows
+[79/340] seed200-20261126T213056-ep078: ['net_partition:redis'] -> 14 rows
+[80/340] seed200-20261126T213056-ep079: ['memory_leak:redis'] -> 14 rows
+[81/340] seed200-20261126T213056-ep080: ['bad_config:webapp'] -> 14 rows
+[82/340] seed200-20261126T213056-ep081: ['net_delay:webapp', 'memory_leak:jellyfin'] -> 15 rows
+[83/340] seed200-20261126T213056-ep082: ['memory_leak:redis'] -> 14 rows
+[84/340] seed200-20261126T213056-ep083: ['bad_config:webapp', 'hang:redis'] -> 14 rows
+[85/340] seed200-20261126T213056-ep084: ['bad_config:webapp', 'hang:redis'] -> 14 rows
+[86/340] seed200-20261126T213056-ep085: ['net_delay:postgres', 'hang:redis'] -> 14 rows
+[87/340] seed200-20261126T213056-ep086: ['net_delay:postgres', 'traffic_spike:webapp'] -> 14 rows
+[88/340] seed200-20261126T213056-ep087: ['bad_config:webapp'] -> 14 rows
+[89/340] seed200-20261126T213056-ep088: ['cache_full:redis', 'hang:webapp'] -> 15 rows
+[90/340] seed200-20261126T213056-ep089: ['bad_config:webapp'] -> 14 rows
+[91/340] seed200-20261126T213056-ep090: ['cpu_spike:jellyfin'] -> 14 rows
+[92/340] seed200-20261126T213056-ep091: ['hang:redis'] -> 14 rows
+[93/340] seed200-20261126T213056-ep092: ['net_delay:webapp', 'net_partition:redis'] -> 14 rows
+[94/340] seed200-20261126T213056-ep093: ['cache_full:redis', 'bad_config:webapp'] -> 15 rows
+[95/340] seed200-20261126T213056-ep094: ['bad_deploy:webapp'] -> 14 rows
+[96/340] seed200-20261126T213056-ep095: ['none'] -> 14 rows
+[97/340] seed200-20261126T213056-ep096: ['cache_full:redis'] -> 15 rows
+[98/340] seed200-20261126T213056-ep097: ['none'] -> 14 rows
+[99/340] seed200-20261126T213056-ep098: ['crash:redis'] -> 14 rows
+[100/340] seed200-20261126T213056-ep099: ['bad_deploy:webapp'] -> 14 rows
+[101/340] seed200-20261126T213056-ep100: ['none'] -> 14 rows
+[102/340] seed200-20261126T213056-ep101: ['cache_full:redis'] -> 15 rows
+[103/340] seed200-20261126T213056-ep102: ['bad_config:webapp'] -> 14 rows
+[104/340] seed200-20261126T213056-ep103: ['none'] -> 14 rows
+[105/340] seed200-20261126T213056-ep104: ['memory_leak:redis'] -> 14 rows
+[106/340] seed200-20261126T213056-ep105: ['net_partition:postgres'] -> 14 rows
+[107/340] seed200-20261126T213056-ep106: ['net_partition:redis', 'cpu_spike:postgres'] -> 14 rows
+[108/340] seed200-20261126T213056-ep107: ['net_partition:redis'] -> 14 rows
+[109/340] seed200-20261126T213056-ep108: ['none'] -> 14 rows
+[110/340] seed200-20261126T213056-ep109: ['none'] -> 14 rows
+[111/340] seed200-20261126T213056-ep110: ['hang:postgres'] -> 14 rows
+[112/340] seed200-20261126T213056-ep111: ['traffic_spike:webapp'] -> 14 rows
+[113/340] seed200-20261126T213056-ep112: ['cpu_spike:jellyfin'] -> 13 rows
+[114/340] seed200-20261126T213056-ep113: ['memory_leak:webapp'] -> 14 rows
+[115/340] seed200-20261126T213056-ep114: ['net_delay:redis'] -> 13 rows
+[116/340] seed200-20261126T213056-ep115: ['bad_config:webapp', 'crash:jellyfin'] -> 14 rows
+[117/340] seed200-20261126T213056-ep116: ['net_delay:webapp'] -> 14 rows
+[118/340] seed200-20261126T213056-ep117: ['net_partition:redis'] -> 14 rows
+[119/340] seed200-20261126T213056-ep118: ['cpu_spike:redis'] -> 14 rows
+[120/340] seed200-20261126T213056-ep119: ['traffic_spike:webapp'] -> 14 rows
+[121/340] seed200-20261126T213056-ep120: ['none'] -> 14 rows
+[122/340] seed200-20261126T213056-ep121: ['none'] -> 14 rows
+[123/340] seed200-20261126T213056-ep122: ['cpu_spike:redis'] -> 14 rows
+[124/340] seed200-20261126T213056-ep123: ['cache_full:redis'] -> 15 rows
+[125/340] seed200-20261126T213056-ep124: ['none'] -> 14 rows
+[126/340] seed200-20261126T213056-ep125: ['bad_config:webapp'] -> 14 rows
+[127/340] seed200-20261126T213056-ep126: ['none'] -> 14 rows
+[128/340] seed200-20261126T213056-ep127: ['memory_leak:webapp'] -> 14 rows
+[129/340] seed200-20261126T213056-ep128: ['net_partition:redis'] -> 14 rows
+[130/340] seed200-20261126T213056-ep129: ['none'] -> 14 rows
+[131/340] seed200-20261126T213056-ep130: ['traffic_spike:webapp'] -> 15 rows
+[132/340] seed200-20261126T213056-ep131: ['net_partition:postgres'] -> 14 rows
+[133/340] seed200-20261126T213056-ep132: ['none'] -> 14 rows
+[134/340] seed200-20261126T213056-ep133: ['memory_leak:redis'] -> 14 rows
+[135/340] seed200-20261126T213056-ep134: ['crash:webapp'] -> 14 rows
+[136/340] seed200-20261126T213056-ep135: ['bad_deploy:webapp'] -> 14 rows
+[137/340] seed200-20261126T213056-ep136: ['memory_leak:jellyfin'] -> 14 rows
+[138/340] seed200-20261126T213056-ep137: ['bad_deploy:webapp'] -> 14 rows
+[139/340] seed200-20261126T213056-ep138: ['bad_config:webapp'] -> 14 rows
+[140/340] seed200-20261126T213056-ep139: ['bad_config:webapp'] -> 14 rows
+[141/340] seed200-20261126T213056-ep140: ['cache_full:redis', 'cpu_spike:webapp'] -> 15 rows
+[142/340] seed200-20261126T213056-ep141: ['hang:webapp'] -> 14 rows
+[143/340] seed200-20261126T213056-ep142: ['traffic_spike:webapp'] -> 14 rows
+[144/340] seed200-20261126T213056-ep143: ['none'] -> 14 rows
+[145/340] seed200-20261126T213056-ep144: ['net_partition:postgres'] -> 14 rows
+[146/340] seed200-20261126T213056-ep145: ['net_delay:webapp', 'net_partition:redis'] -> 14 rows
+[147/340] seed200-20261126T213056-ep146: ['traffic_spike:webapp'] -> 14 rows
+[148/340] seed200-20261126T213056-ep147: ['hang:webapp'] -> 14 rows
+[149/340] seed200-20261126T213056-ep148: ['traffic_spike:webapp', 'memory_leak:jellyfin'] -> 14 rows
+[150/340] seed200-20261126T213056-ep149: ['hang:redis'] -> 14 rows
+[151/340] seed200-20261126T213056-ep150: ['crash:postgres'] -> 14 rows
+[152/340] seed200-20261126T213056-ep151: ['none'] -> 13 rows
+[153/340] seed200-20261126T213056-ep152: ['net_partition:redis'] -> 14 rows
+[154/340] seed200-20261126T213056-ep153: ['net_delay:redis'] -> 14 rows
+[155/340] seed200-20261126T213056-ep154: ['cpu_spike:webapp'] -> 14 rows
+[156/340] seed200-20261126T213056-ep155: ['net_partition:redis'] -> 14 rows
+[157/340] seed200-20261126T213056-ep156: ['bad_config:webapp', 'hang:redis'] -> 14 rows
+[158/340] seed200-20261126T213056-ep157: ['traffic_spike:webapp'] -> 14 rows
+[159/340] seed200-20261126T213056-ep158: ['net_delay:postgres', 'bad_deploy:webapp'] -> 14 rows
+[160/340] seed200-20261126T213056-ep159: ['net_delay:redis'] -> 14 rows
+[161/340] seed200-20261126T213056-ep160: ['traffic_spike:webapp'] -> 14 rows
+[162/340] seed200-20261126T213056-ep161: ['bad_config:webapp'] -> 14 rows
+[163/340] seed200-20261126T213056-ep162: ['none'] -> 14 rows
+[164/340] seed200-20261126T213056-ep163: ['traffic_spike:webapp'] -> 14 rows
+[165/340] seed200-20261126T213056-ep164: ['none'] -> 14 rows
+[166/340] seed200-20261126T213056-ep165: ['cache_full:redis'] -> 15 rows
+[167/340] seed200-20261126T213056-ep166: ['traffic_spike:webapp'] -> 15 rows
+[168/340] seed200-20261126T213056-ep167: ['memory_leak:redis'] -> 14 rows
+[169/340] seed200-20261126T213056-ep168: ['hang:webapp'] -> 14 rows
+[170/340] seed200-20261126T213056-ep169: ['cpu_spike:redis', 'memory_leak:webapp'] -> 14 rows
+[171/340] seed200-20261126T213056-ep170: ['cpu_spike:redis'] -> 15 rows
+[172/340] seed200-20261126T213056-ep171: ['hang:webapp'] -> 14 rows
+[173/340] seed200-20261126T213056-ep172: ['bad_deploy:webapp'] -> 15 rows
+[174/340] seed200-20261126T213056-ep173: ['cache_full:redis', 'cpu_spike:jellyfin'] -> 15 rows
+[175/340] seed200-20261126T213056-ep174: ['bad_config:webapp'] -> 14 rows
+[176/340] seed200-20261126T213056-ep175: ['cache_full:redis', 'cpu_spike:postgres'] -> 15 rows
+[177/340] seed200-20261126T213056-ep176: ['cache_full:redis', 'bad_config:webapp'] -> 15 rows
+[178/340] seed200-20261126T213056-ep177: ['bad_deploy:webapp'] -> 15 rows
+[179/340] seed200-20261126T213056-ep178: ['traffic_spike:webapp'] -> 14 rows
+[180/340] seed200-20261126T213056-ep179: ['none'] -> 14 rows
+[181/340] seed200-20261126T213056-ep180: ['crash:webapp'] -> 14 rows
+[182/340] seed200-20261126T213056-ep181: ['bad_deploy:webapp'] -> 14 rows
+[183/340] seed200-20261126T213056-ep182: ['crash:postgres'] -> 14 rows
+[184/340] seed200-20261126T213056-ep183: ['memory_leak:webapp'] -> 14 rows
+[185/340] seed200-20261126T213056-ep184: ['none'] -> 14 rows
+[186/340] seed200-20261126T213056-ep185: ['hang:webapp'] -> 14 rows
+[187/340] seed200-20261126T213056-ep186: ['net_delay:redis'] -> 14 rows
+[188/340] seed200-20261126T213056-ep187: ['traffic_spike:webapp'] -> 14 rows
+[189/340] seed200-20261126T213056-ep188: ['bad_config:webapp'] -> 14 rows
+[190/340] seed200-20261126T213056-ep189: ['net_partition:redis'] -> 14 rows
+[191/340] seed200-20261126T213056-ep190: ['cpu_spike:redis', 'crash:postgres'] -> 14 rows
+[192/340] seed200-20261126T213056-ep191: ['none'] -> 14 rows
+[193/340] seed200-20261126T213056-ep192: ['net_delay:redis'] -> 14 rows
+[194/340] seed200-20261126T213056-ep193: ['net_delay:postgres'] -> 14 rows
+[195/340] seed200-20261126T213056-ep194: ['net_partition:postgres'] -> 14 rows
+[196/340] seed200-20261126T213056-ep195: ['net_delay:webapp'] -> 15 rows
+[197/340] seed200-20261126T213056-ep196: ['bad_deploy:webapp'] -> 14 rows
+[198/340] seed200-20261126T213056-ep197: ['net_partition:postgres'] -> 14 rows
+[199/340] seed200-20261126T213056-ep198: ['bad_config:webapp'] -> 14 rows
+[200/340] seed200-20261126T213056-ep199: ['cpu_spike:postgres'] -> 13 rows
+[201/340] seed200-20261126T213056-ep200: ['bad_config:webapp'] -> 14 rows
+[202/340] seed200-20261126T213056-ep201: ['memory_leak:webapp'] -> 14 rows
+[203/340] seed200-20261126T213056-ep202: ['none'] -> 14 rows
+[204/340] seed200-20261126T213056-ep203: ['none'] -> 14 rows
+[205/340] seed200-20261126T213056-ep204: ['bad_config:webapp'] -> 15 rows
+[206/340] seed200-20261126T213056-ep205: ['memory_leak:webapp'] -> 14 rows
+[207/340] seed200-20261126T213056-ep206: ['cpu_spike:webapp'] -> 15 rows
+[208/340] seed200-20261126T213056-ep207: ['traffic_spike:webapp'] -> 14 rows
+[209/340] seed200-20261126T213056-ep208: ['bad_deploy:webapp'] -> 15 rows
+[210/340] seed200-20261126T213056-ep209: ['none'] -> 14 rows
+[211/340] seed200-20261126T213056-ep210: ['none'] -> 14 rows
+[212/340] seed200-20261126T213056-ep211: ['traffic_spike:webapp'] -> 14 rows
+[213/340] seed200-20261126T213056-ep212: ['none'] -> 14 rows
+[214/340] seed200-20261126T213056-ep213: ['cpu_spike:webapp'] -> 14 rows
+[215/340] seed200-20261126T213056-ep214: ['crash:jellyfin'] -> 14 rows
+[216/340] seed200-20261126T213056-ep215: ['hang:redis'] -> 14 rows
+[217/340] seed200-20261126T213056-ep216: ['hang:webapp'] -> 14 rows
+[218/340] seed200-20261126T213056-ep217: ['traffic_spike:webapp'] -> 14 rows
+[219/340] seed200-20261126T213056-ep218: ['cpu_spike:webapp'] -> 14 rows
+[220/340] seed200-20261126T213056-ep219: ['bad_deploy:webapp'] -> 14 rows
+[221/340] seed200-20261126T213056-ep220: ['cache_full:redis'] -> 14 rows
+[222/340] seed200-20261126T213056-ep221: ['traffic_spike:webapp'] -> 14 rows
+[223/340] seed200-20261126T213056-ep222: ['none'] -> 14 rows
+[224/340] seed200-20261126T213056-ep223: ['bad_deploy:webapp', 'hang:postgres'] -> 15 rows
+[225/340] seed200-20261126T213056-ep224: ['none'] -> 14 rows
+[226/340] seed200-20261126T213056-ep225: ['hang:redis', 'crash:jellyfin'] -> 13 rows
+[227/340] seed200-20261126T213056-ep226: ['net_partition:redis'] -> 14 rows
+[228/340] seed200-20261126T213056-ep227: ['memory_leak:jellyfin', 'hang:webapp'] -> 15 rows
+[229/340] seed200-20261126T213056-ep228: ['traffic_spike:webapp'] -> 14 rows
+[230/340] seed200-20261126T213056-ep229: ['cache_full:redis'] -> 15 rows
+[231/340] seed200-20261126T213056-ep230: ['net_delay:webapp', 'memory_leak:jellyfin'] -> 14 rows
+[232/340] seed200-20261126T213056-ep231: ['net_delay:postgres'] -> 14 rows
+[233/340] seed200-20261126T213056-ep232: ['traffic_spike:webapp'] -> 14 rows
+[234/340] seed200-20261126T213056-ep233: ['cpu_spike:jellyfin'] -> 14 rows
+[235/340] seed200-20261126T213056-ep234: ['cpu_spike:redis'] -> 14 rows
+[236/340] seed200-20261126T213056-ep235: ['crash:redis'] -> 14 rows
+[237/340] seed200-20261126T213056-ep236: ['cache_full:redis'] -> 14 rows
+[238/340] seed200-20261126T213056-ep237: ['net_delay:postgres'] -> 14 rows
+[239/340] seed200-20261126T213056-ep238: ['crash:redis'] -> 14 rows
+[240/340] seed200-20261126T213056-ep239: ['cache_full:redis'] -> 14 rows
+[241/340] seed200-20261126T213056-ep240: ['bad_deploy:webapp'] -> 14 rows
+[242/340] seed200-20261126T213056-ep241: ['memory_leak:webapp'] -> 14 rows
+[243/340] seed200-20261126T213056-ep242: ['bad_deploy:webapp'] -> 14 rows
+[244/340] seed200-20261126T213056-ep243: ['cpu_spike:redis'] -> 14 rows
+[245/340] seed200-20261126T213056-ep244: ['bad_deploy:webapp'] -> 14 rows
+[246/340] seed200-20261126T213056-ep245: ['none'] -> 14 rows
+[247/340] seed200-20261126T213056-ep246: ['cache_full:redis'] -> 15 rows
+[248/340] seed200-20261126T213056-ep247: ['bad_config:webapp'] -> 14 rows
+[249/340] seed200-20261126T213056-ep248: ['traffic_spike:webapp'] -> 14 rows
+[250/340] seed200-20261126T213056-ep249: ['hang:redis'] -> 14 rows
+[251/340] seed200-20261126T213056-ep250: ['hang:webapp'] -> 13 rows
+[252/340] seed200-20261126T213056-ep251: ['none'] -> 14 rows
+[253/340] seed200-20261126T213056-ep252: ['traffic_spike:webapp'] -> 14 rows
+[254/340] seed200-20261126T213056-ep253: ['none'] -> 14 rows
+[255/340] seed200-20261126T213056-ep254: ['cache_full:redis'] -> 15 rows
+[256/340] seed200-20261126T213056-ep255: ['net_partition:postgres'] -> 14 rows
+[257/340] seed200-20261126T213056-ep256: ['bad_config:webapp'] -> 14 rows
+[258/340] seed200-20261126T213056-ep257: ['net_partition:redis', 'bad_config:webapp'] -> 14 rows
+[259/340] seed200-20261126T213056-ep258: ['net_partition:redis'] -> 14 rows
+[260/340] seed200-20261126T213056-ep259: ['crash:jellyfin'] -> 14 rows
+[261/340] seed200-20261126T213056-ep260: ['net_delay:webapp'] -> 14 rows
+[262/340] seed200-20261126T213056-ep261: ['bad_config:webapp', 'net_delay:postgres'] -> 14 rows
+[263/340] seed200-20261126T213056-ep262: ['none'] -> 14 rows
+[264/340] seed200-20261126T213056-ep263: ['crash:jellyfin'] -> 14 rows
+[265/340] seed200-20261126T213056-ep264: ['crash:webapp', 'net_delay:redis'] -> 14 rows
+[266/340] seed200-20261126T213056-ep265: ['hang:postgres'] -> 14 rows
+[267/340] seed200-20261126T213056-ep266: ['memory_leak:webapp', 'crash:postgres'] -> 14 rows
+[268/340] seed200-20261126T213056-ep267: ['net_partition:postgres'] -> 14 rows
+[269/340] seed200-20261126T213056-ep268: ['cpu_spike:redis'] -> 14 rows
+[270/340] seed200-20261126T213056-ep269: ['crash:redis'] -> 14 rows
+[271/340] seed200-20261126T213056-ep270: ['hang:redis'] -> 14 rows
+[272/340] seed200-20261126T213056-ep271: ['none'] -> 14 rows
+[273/340] seed200-20261126T213056-ep272: ['none'] -> 14 rows
+[274/340] seed200-20261126T213056-ep273: ['hang:postgres'] -> 14 rows
+[275/340] seed200-20261126T213056-ep274: ['cpu_spike:jellyfin'] -> 13 rows
+[276/340] seed200-20261126T213056-ep275: ['none'] -> 14 rows
+[277/340] seed200-20261126T213056-ep276: ['cache_full:redis'] -> 15 rows
+[278/340] seed200-20261126T213056-ep277: ['bad_deploy:webapp'] -> 15 rows
+[279/340] seed200-20261126T213056-ep278: ['none'] -> 14 rows
+[280/340] seed200-20261126T213056-ep279: ['net_partition:postgres'] -> 14 rows
+[281/340] seed200-20261126T213056-ep280: ['net_delay:postgres', 'traffic_spike:webapp'] -> 14 rows
+[282/340] seed200-20261126T213056-ep281: ['hang:webapp'] -> 14 rows
+[283/340] seed200-20261126T213056-ep282: ['traffic_spike:webapp'] -> 15 rows
+[284/340] seed200-20261126T213056-ep283: ['traffic_spike:webapp'] -> 14 rows
+[285/340] seed200-20261126T213056-ep284: ['cache_full:redis'] -> 14 rows
+[286/340] seed200-20261126T213056-ep285: ['cpu_spike:redis'] -> 14 rows
+[287/340] seed200-20261126T213056-ep286: ['none'] -> 14 rows
+[288/340] seed200-20261126T213056-ep287: ['net_delay:postgres'] -> 14 rows
+[289/340] seed200-20261126T213056-ep288: ['net_partition:postgres'] -> 14 rows
+[290/340] seed200-20261126T213056-ep289: ['none'] -> 14 rows
+[291/340] seed200-20261126T213056-ep290: ['bad_config:webapp'] -> 14 rows
+[292/340] seed200-20261126T213056-ep291: ['none'] -> 14 rows
+[293/340] seed200-20261126T213056-ep292: ['none'] -> 14 rows
+[294/340] seed200-20261126T213056-ep293: ['bad_deploy:webapp'] -> 14 rows
+[295/340] seed200-20261126T213056-ep294: ['hang:postgres'] -> 14 rows
+[296/340] seed200-20261126T213056-ep295: ['none'] -> 14 rows
+[297/340] seed200-20261126T213056-ep296: ['net_partition:redis'] -> 14 rows
+[298/340] seed200-20261126T213056-ep297: ['bad_deploy:webapp'] -> 14 rows
+[299/340] seed200-20261126T213056-ep298: ['hang:redis', 'net_delay:postgres'] -> 14 rows
+[300/340] seed200-20261126T213056-ep299: ['memory_leak:webapp'] -> 14 rows
+[301/340] seed201-20261127T114559-ep000: ['jellyfin_stream:jellyfin', 'cpu_spike:postgres'] -> 14 rows
+[302/340] seed201-20261127T114559-ep001: ['jellyfin_stream:jellyfin'] -> 14 rows
+[303/340] seed201-20261127T114559-ep002: ['jellyfin_stream:jellyfin'] -> 14 rows
+[304/340] seed201-20261127T114559-ep003: ['jellyfin_stream:jellyfin'] -> 14 rows
+[305/340] seed201-20261127T114559-ep004: ['cpu_spike:jellyfin'] -> 14 rows
+[306/340] seed201-20261127T114559-ep005: ['cpu_spike:jellyfin'] -> 14 rows
+[307/340] seed201-20261127T114559-ep006: ['jellyfin_stream:jellyfin'] -> 14 rows
+[308/340] seed201-20261127T114559-ep007: ['jellyfin_stream:jellyfin'] -> 13 rows
+[309/340] seed201-20261127T114559-ep008: ['jellyfin_stream:jellyfin'] -> 14 rows
+[310/340] seed201-20261127T114559-ep009: ['jellyfin_stream:jellyfin'] -> 15 rows
+[311/340] seed201-20261127T114559-ep010: ['none'] -> 14 rows
+[312/340] seed201-20261127T114559-ep011: ['jellyfin_stream:jellyfin'] -> 14 rows
+[313/340] seed201-20261127T114559-ep012: ['cpu_spike:jellyfin'] -> 14 rows
+[314/340] seed201-20261127T114559-ep013: ['jellyfin_stream:jellyfin'] -> 14 rows
+[315/340] seed201-20261127T114559-ep014: ['none'] -> 14 rows
+[316/340] seed201-20261127T114559-ep015: ['cpu_spike:postgres', 'jellyfin_stream:jellyfin'] -> 14 rows
+[317/340] seed201-20261127T114559-ep016: ['jellyfin_stream:jellyfin'] -> 14 rows
+[318/340] seed201-20261127T114559-ep017: ['jellyfin_stream:jellyfin'] -> 14 rows
+[319/340] seed201-20261127T114559-ep018: ['jellyfin_stream:jellyfin'] -> 13 rows
+[320/340] seed201-20261127T114559-ep019: ['cpu_spike:jellyfin'] -> 14 rows
+[321/340] seed201-20261127T114559-ep020: ['none'] -> 14 rows
+[322/340] seed201-20261127T114559-ep021: ['cpu_spike:webapp'] -> 14 rows
+[323/340] seed201-20261127T114559-ep022: ['jellyfin_stream:jellyfin'] -> 14 rows
+[324/340] seed201-20261127T114559-ep023: ['cpu_spike:postgres'] -> 14 rows
+[325/340] seed201-20261127T114559-ep024: ['cpu_spike:redis'] -> 14 rows
+[326/340] seed201-20261127T114559-ep025: ['jellyfin_stream:jellyfin'] -> 14 rows
+[327/340] seed201-20261127T114559-ep026: ['cpu_spike:jellyfin'] -> 14 rows
+[328/340] seed201-20261127T114559-ep027: ['cpu_spike:redis'] -> 14 rows
+[329/340] seed201-20261127T114559-ep028: ['none'] -> 14 rows
+[330/340] seed201-20261127T114559-ep029: ['jellyfin_stream:jellyfin'] -> 14 rows
+[331/340] seed201-20261127T114559-ep030: ['jellyfin_stream:jellyfin'] -> 14 rows
+[332/340] seed201-20261127T114559-ep031: ['cpu_spike:webapp', 'jellyfin_stream:jellyfin'] -> 14 rows
+[333/340] seed201-20261127T114559-ep032: ['cpu_spike:jellyfin'] -> 14 rows
+[334/340] seed201-20261127T114559-ep033: ['cpu_spike:jellyfin'] -> 14 rows
+[335/340] seed201-20261127T114559-ep034: ['cpu_spike:redis'] -> 13 rows
+[336/340] seed201-20261127T114559-ep035: ['jellyfin_stream:jellyfin'] -> 14 rows
+[337/340] seed201-20261127T114559-ep036: ['jellyfin_stream:jellyfin'] -> 14 rows
+[338/340] seed201-20261127T114559-ep037: ['jellyfin_stream:jellyfin'] -> 13 rows
+[339/340] seed201-20261127T114559-ep038: ['none'] -> 14 rows
+[340/340] seed201-20261127T114559-ep039: ['jellyfin_stream:jellyfin'] -> 14 rows
+
+wrote /opt/selfheal/faults/data/steps.csv (4787 rows, 94 features; {'pre': 731, 'onset': 2040, 'fault': 2016})
+wrote /opt/selfheal/faults/data/episodes.csv (340 episodes)
+
+normal steps: 1389
+
+bad_config:webapp  (142 fault steps)
+   z=   new  webapp_log_timeout           fault=186.3944  normal=0.0
+   z=   new  webapp_log_dns_fail          fault=132.5634  normal=0.0
+   z=   new  webapp_log_auth_failed       fault=186.3944  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=   new  postgres_log_error           fault=93.1761  normal=0.0
+
+bad_config:webapp+cache_full:redis  (12 fault steps)
+   z=   new  webapp_log_oom               fault=171.5  normal=0.0
+   z=   new  webapp_log_dns_fail          fault=147.3333  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  redis_rejected_rate          fault=2.8568  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=23773.9  webapp_log_error             fault=3826.0  normal=0.0043
+
+bad_config:webapp+crash:jellyfin  (6 fault steps)
+   z=  gone  jellyfin_net_tx_bps          fault=missing  normal=758.5648532685385
+   z=  gone  jellyfin_net_rx_bps          fault=missing  normal=65.62036947444204
+   z=  gone  jellyfin_mem_slope_pm        fault=missing  normal=0.00040899928005759545
+   z=  gone  jellyfin_mem_pct             fault=missing  normal=0.17420804175665947
+   z=  gone  jellyfin_disk_write_bps      fault=missing  normal=309.10179082793377
+   z=  gone  jellyfin_disk_read_bps       fault=missing  normal=7519.457537652987
+
+bad_config:webapp+crash:postgres  (6 fault steps)
+   z=  gone  postgres_net_tx_bps          fault=missing  normal=16415.514786846652
+   z=  gone  postgres_net_rx_bps          fault=missing  normal=7985.726984838013
+   z=  gone  postgres_mem_slope_pm        fault=missing  normal=0.0006279769618430526
+   z=  gone  postgres_mem_pct             fault=missing  normal=0.15979728581713462
+   z=  gone  postgres_disk_write_bps      fault=missing  normal=148505.9933323902
+   z=  gone  postgres_disk_read_bps       fault=missing  normal=13.56166937365011
+
+bad_config:webapp+hang:redis  (18 fault steps)
+   z=  gone  redis_used_vs_maxmemory      fault=missing  normal=0.01180300935925126
+   z=  gone  redis_reachable              fault=missing  normal=1.0
+   z=  gone  redis_ops_rate               fault=missing  normal=6.249429820014399
+   z=  gone  redis_evicted_rate           fault=missing  normal=0.0
+   z=   new  webapp_log_timeout           fault=94.2222  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+
+bad_config:webapp+net_delay:postgres  (5 fault steps)
+   z=  gone  postgres_reachable           fault=missing  normal=1.0
+   z=  gone  pg_xact_rate                 fault=missing  normal=32.20496749630724
+   z=  gone  pg_connections               fault=missing  normal=2.3338246131171703
+   z=   new  webapp_log_dns_fail          fault=300.8  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+
+bad_config:webapp+net_partition:redis  (11 fault steps)
+   z=  gone  redis_used_vs_maxmemory      fault=missing  normal=0.01180300935925126
+   z=  gone  redis_ops_rate               fault=missing  normal=6.249429820014399
+   z=  gone  redis_net_tx_bps             fault=missing  normal=3959.2225761195104
+   z=  gone  redis_net_rx_bps             fault=missing  normal=964.6755532325413
+   z=  gone  redis_evicted_rate           fault=missing  normal=0.0
+   z=   new  webapp_log_dns_fail          fault=298.9091  normal=0.0
+
+bad_deploy:webapp  (129 fault steps)
+   z=   new  webapp_err_ratio             fault=0.3584  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.6598  normal=1.0
+   z= 354.3  webapp_log_http_5xx          fault=57.0233  normal=0.0043
+   z= 354.3  webapp_log_error             fault=57.0233  normal=0.0043
+   z=   8.3  webapp_p50_s                 fault=0.0271  normal=0.0391
+   z=   3.3  probe_lat_mean_s             fault=0.0316  normal=0.0499
+
+bad_deploy:webapp+cache_full:redis  (5 fault steps)
+   z=   new  webapp_log_oom               fault=208.0  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  redis_rejected_rate          fault=3.4801  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=15948.3  webapp_log_error             fault=2566.6  normal=0.0043
+   z=1084.9  webapp_log_http_5xx          fault=174.6  normal=0.0043
+
+bad_deploy:webapp+crash:postgres  (6 fault steps)
+   z=  gone  postgres_net_tx_bps          fault=missing  normal=16415.514786846652
+   z=  gone  postgres_net_rx_bps          fault=missing  normal=7985.726984838013
+   z=  gone  postgres_mem_slope_pm        fault=missing  normal=0.0006279769618430526
+   z=  gone  postgres_mem_pct             fault=missing  normal=0.15979728581713462
+   z=  gone  postgres_disk_write_bps      fault=missing  normal=148505.9933323902
+   z=  gone  postgres_disk_read_bps       fault=missing  normal=13.56166937365011
+
+bad_deploy:webapp+hang:postgres  (6 fault steps)
+   z=  gone  postgres_reachable           fault=missing  normal=1.0
+   z=  gone  pg_xact_rate                 fault=missing  normal=32.20496749630724
+   z=  gone  pg_connections               fault=missing  normal=2.3338246131171703
+   z=   new  webapp_log_timeout           fault=71.3333  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+
+bad_deploy:webapp+net_delay:postgres  (6 fault steps)
+   z=  gone  postgres_reachable           fault=missing  normal=1.0
+   z=  gone  pg_xact_rate                 fault=missing  normal=32.20496749630724
+   z=  gone  pg_connections               fault=missing  normal=2.3338246131171703
+   z=   new  webapp_log_timeout           fault=82.0  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+
+cache_full:redis  (100 fault steps)
+   z=   new  webapp_log_oom               fault=342.68  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  redis_rejected_rate          fault=5.7068  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=25552.1  webapp_log_error             fault=4112.17  normal=0.0043
+   z=1064.7  webapp_log_http_5xx          fault=171.35  normal=0.0043
+
+cache_full:redis+cpu_spike:jellyfin  (6 fault steps)
+   z=   new  webapp_log_oom               fault=338.0  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  redis_rejected_rate          fault=5.6333  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=25203.1  webapp_log_error             fault=4056.0  normal=0.0043
+   z=1050.1  webapp_log_http_5xx          fault=169.0  normal=0.0043
+
+cache_full:redis+cpu_spike:postgres  (6 fault steps)
+   z=   new  webapp_log_oom               fault=336.0  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  redis_rejected_rate          fault=5.6067  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=25054.0  webapp_log_error             fault=4032.0  normal=0.0043
+   z=1043.9  webapp_log_http_5xx          fault=168.0  normal=0.0043
+
+cache_full:redis+cpu_spike:webapp  (18 fault steps)
+   z=   new  webapp_log_oom               fault=332.5556  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  redis_rejected_rate          fault=5.5511  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=24797.1  webapp_log_error             fault=3990.6667  normal=0.0043
+   z=1033.2  webapp_log_http_5xx          fault=166.2778  normal=0.0043
+
+cache_full:redis+hang:webapp  (6 fault steps)
+   z=  gone  webapp_req_rate              fault=missing  normal=4.39213838012959
+   z=  gone  webapp_p95_s                 fault=missing  normal=0.06179879769618431
+   z=  gone  webapp_p50_s                 fault=missing  normal=0.03910090712742981
+   z=  gone  webapp_err_ratio             fault=missing  normal=0.0
+   z=   new  webapp_reachable             fault=0.0  normal=1.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+
+cpu_spike:jellyfin  (64 fault steps)
+   z=   new  jellyfin_cpu_throttled       fault=0.0035  normal=0.0
+   z= 422.3  jellyfin_cpu_pct             fault=0.6023  normal=0.0017
+   z=  39.1  lxc_cpu_cores                fault=1.6865  normal=0.418
+   z=  26.5  webapp_p50_s                 fault=0.0774  normal=0.0391
+   z=  14.3  webapp_p95_s                 fault=0.2042  normal=0.0618
+   z=   7.9  probe_lat_mean_s             fault=0.0939  normal=0.0499
+
+cpu_spike:postgres  (17 fault steps)
+   z=  94.6  webapp_p50_s                 fault=0.1761  normal=0.0391
+   z=  80.6  postgres_cpu_throttled       fault=0.9988  normal=0.0094
+   z=  24.4  postgres_cpu_pct             fault=0.9761  normal=0.2919
+   z=  23.4  lxc_cpu_cores                fault=1.1761  normal=0.418
+   z=  23.2  probe_lat_mean_s             fault=0.1795  normal=0.0499
+   z=  22.0  webapp_p95_s                 fault=0.2814  normal=0.0618
+
+cpu_spike:postgres+jellyfin_stream:jellyfin  (11 fault steps)
+   z= 178.9  jellyfin_disk_write_bps      fault=428010.6162  normal=309.1018
+   z= 150.0  jellyfin_cpu_pct             fault=0.215  normal=0.0017
+   z=  94.9  webapp_p50_s                 fault=0.1765  normal=0.0391
+   z=  47.3  postgres_cpu_throttled       fault=0.5896  normal=0.0094
+   z=  33.6  lxc_cpu_cores                fault=1.5082  normal=0.418
+   z=  26.6  jellyfin_net_tx_bps          fault=280211.9255  normal=758.5649
+
+cpu_spike:postgres+net_partition:redis  (6 fault steps)
+   z=  gone  redis_used_vs_maxmemory      fault=missing  normal=0.01180300935925126
+   z=  gone  redis_ops_rate               fault=missing  normal=6.249429820014399
+   z=  gone  redis_net_tx_bps             fault=missing  normal=3959.2225761195104
+   z=  gone  redis_net_rx_bps             fault=missing  normal=964.6755532325413
+   z=  gone  redis_evicted_rate           fault=missing  normal=0.0
+   z=   new  webapp_log_timeout           fault=0.6667  normal=0.0
+
+cpu_spike:postgres+traffic_spike:webapp  (6 fault steps)
+   z=   new  probe_ok_ratio               fault=0.32  normal=1.0
+   z=1100.8  webapp_p50_s                 fault=1.6321  normal=0.0391
+   z= 255.1  probe_lat_mean_s             fault=1.4752  normal=0.0499
+   z= 239.4  webapp_p95_s                 fault=2.4467  normal=0.0618
+   z=  80.7  postgres_cpu_throttled       fault=1.0  normal=0.0094
+   z=  38.5  webapp_net_rx_bps            fault=48945.0954  normal=10357.129
+
+cpu_spike:redis  (71 fault steps)
+   z= 285.3  redis_cpu_pct                fault=0.9935  normal=0.0155
+   z= 278.1  redis_cpu_throttled          fault=0.9993  normal=0.0002
+   z=  32.6  webapp_p50_s                 fault=0.0863  normal=0.0391
+   z=  16.6  lxc_cpu_cores                fault=0.9569  normal=0.418
+   z=  15.3  webapp_p95_s                 fault=0.2139  normal=0.0618
+   z=   8.1  probe_lat_mean_s             fault=0.095  normal=0.0499
+
+cpu_spike:redis+crash:postgres  (6 fault steps)
+   z=  gone  postgres_net_tx_bps          fault=missing  normal=16415.514786846652
+   z=  gone  postgres_net_rx_bps          fault=missing  normal=7985.726984838013
+   z=  gone  postgres_mem_slope_pm        fault=missing  normal=0.0006279769618430526
+   z=  gone  postgres_mem_pct             fault=missing  normal=0.15979728581713462
+   z=  gone  postgres_disk_write_bps      fault=missing  normal=148505.9933323902
+   z=  gone  postgres_disk_read_bps       fault=missing  normal=13.56166937365011
+
+cpu_spike:redis+memory_leak:webapp  (5 fault steps)
+   z= 286.8  redis_cpu_pct                fault=0.9987  normal=0.0155
+   z= 277.7  redis_cpu_throttled          fault=0.9977  normal=0.0002
+   z=  56.2  webapp_mem_pct               fault=0.4674  normal=0.09
+   z=  36.8  webapp_p50_s                 fault=0.0923  normal=0.0391
+   z=  19.1  lxc_cpu_cores                fault=1.0382  normal=0.418
+   z=  16.8  webapp_p95_s                 fault=0.2294  normal=0.0618
+
+cpu_spike:webapp  (30 fault steps)
+   z= 484.9  webapp_cpu_throttled         fault=0.5176  normal=0.0
+   z= 302.3  webapp_cpu_pct               fault=0.9757  normal=0.0374
+   z=  30.8  lxc_cpu_cores                fault=1.4165  normal=0.418
+   z=  28.0  webapp_p50_s                 fault=0.0796  normal=0.0391
+   z=  13.9  webapp_p95_s                 fault=0.2004  normal=0.0618
+   z=   9.1  probe_lat_mean_s             fault=0.1006  normal=0.0499
+
+cpu_spike:webapp+jellyfin_stream:jellyfin  (6 fault steps)
+   z= 255.7  jellyfin_cpu_pct             fault=0.3653  normal=0.0017
+   z= 254.5  webapp_cpu_pct               fault=0.8274  normal=0.0374
+   z= 167.8  webapp_cpu_throttled         fault=0.1791  normal=0.0
+   z= 139.1  jellyfin_disk_write_bps      fault=332738.1101  normal=309.1018
+   z=  93.8  webapp_p50_s                 fault=0.1749  normal=0.0391
+   z=  48.6  lxc_cpu_cores                fault=1.9923  normal=0.418
+
+crash:jellyfin  (24 fault steps)
+   z=  gone  jellyfin_net_tx_bps          fault=missing  normal=758.5648532685385
+   z=  gone  jellyfin_net_rx_bps          fault=missing  normal=65.62036947444204
+   z=  gone  jellyfin_mem_slope_pm        fault=missing  normal=0.00040899928005759545
+   z=  gone  jellyfin_mem_pct             fault=missing  normal=0.17420804175665947
+   z=  gone  jellyfin_disk_write_bps      fault=missing  normal=309.10179082793377
+   z=  gone  jellyfin_disk_read_bps       fault=missing  normal=7519.457537652987
+
+crash:jellyfin+hang:redis  (5 fault steps)
+   z=  gone  redis_used_vs_maxmemory      fault=missing  normal=0.01180300935925126
+   z=  gone  redis_reachable              fault=missing  normal=1.0
+   z=  gone  redis_ops_rate               fault=missing  normal=6.249429820014399
+   z=  gone  redis_evicted_rate           fault=missing  normal=0.0
+   z=  gone  jellyfin_net_tx_bps          fault=missing  normal=758.5648532685385
+   z=  gone  jellyfin_net_rx_bps          fault=missing  normal=65.62036947444204
+
+crash:jellyfin+traffic_spike:webapp  (6 fault steps)
+   z=  gone  jellyfin_net_tx_bps          fault=missing  normal=758.5648532685385
+   z=  gone  jellyfin_net_rx_bps          fault=missing  normal=65.62036947444204
+   z=  gone  jellyfin_mem_slope_pm        fault=missing  normal=0.00040899928005759545
+   z=  gone  jellyfin_mem_pct             fault=missing  normal=0.17420804175665947
+   z=  gone  jellyfin_disk_write_bps      fault=missing  normal=309.10179082793377
+   z=  gone  jellyfin_disk_read_bps       fault=missing  normal=7519.457537652987
+
+crash:postgres  (24 fault steps)
+   z=  gone  postgres_net_tx_bps          fault=missing  normal=16415.514786846652
+   z=  gone  postgres_net_rx_bps          fault=missing  normal=7985.726984838013
+   z=  gone  postgres_mem_slope_pm        fault=missing  normal=0.0006279769618430526
+   z=  gone  postgres_mem_pct             fault=missing  normal=0.15979728581713462
+   z=  gone  postgres_disk_write_bps      fault=missing  normal=148505.9933323902
+   z=  gone  postgres_disk_read_bps       fault=missing  normal=13.56166937365011
+
+crash:postgres+memory_leak:webapp  (6 fault steps)
+   z=  gone  webapp_mem_slope_pm          fault=missing  normal=0.0009869834413246939
+   z=  gone  webapp_mem_pct               fault=missing  normal=0.0900210007199424
+   z=  gone  webapp_cpu_pct               fault=missing  normal=0.037377343412527
+   z=  gone  postgres_net_tx_bps          fault=missing  normal=16415.514786846652
+   z=  gone  postgres_net_rx_bps          fault=missing  normal=7985.726984838013
+   z=  gone  postgres_mem_slope_pm        fault=missing  normal=0.0006279769618430526
+
+crash:postgres+traffic_spike:webapp  (6 fault steps)
+   z=  gone  postgres_net_tx_bps          fault=missing  normal=16415.514786846652
+   z=  gone  postgres_net_rx_bps          fault=missing  normal=7985.726984838013
+   z=  gone  postgres_mem_slope_pm        fault=missing  normal=0.0006279769618430526
+   z=  gone  postgres_mem_pct             fault=missing  normal=0.15979728581713462
+   z=  gone  postgres_disk_write_bps      fault=missing  normal=148505.9933323902
+   z=  gone  postgres_disk_read_bps       fault=missing  normal=13.56166937365011
+
+crash:redis  (30 fault steps)
+   z=  gone  redis_used_vs_maxmemory      fault=missing  normal=0.01180300935925126
+   z=  gone  redis_ops_rate               fault=missing  normal=6.249429820014399
+   z=  gone  redis_net_tx_bps             fault=missing  normal=3959.2225761195104
+   z=  gone  redis_net_rx_bps             fault=missing  normal=964.6755532325413
+   z=  gone  redis_mem_slope_pm           fault=missing  normal=-0.004828437724982001
+   z=  gone  redis_mem_pct                fault=missing  normal=0.04979573074154067
+
+crash:webapp  (24 fault steps)
+   z=  gone  webapp_req_rate              fault=missing  normal=4.39213838012959
+   z=  gone  webapp_p95_s                 fault=missing  normal=0.06179879769618431
+   z=  gone  webapp_p50_s                 fault=missing  normal=0.03910090712742981
+   z=  gone  webapp_net_tx_bps            fault=missing  normal=10258.096008185745
+   z=  gone  webapp_net_rx_bps            fault=missing  normal=10357.129048200144
+   z=  gone  webapp_mem_slope_pm          fault=missing  normal=0.0009869834413246939
+
+crash:webapp+memory_leak:jellyfin  (6 fault steps)
+   z=  gone  webapp_req_rate              fault=missing  normal=4.39213838012959
+   z=  gone  webapp_p95_s                 fault=missing  normal=0.06179879769618431
+   z=  gone  webapp_p50_s                 fault=missing  normal=0.03910090712742981
+   z=  gone  webapp_net_tx_bps            fault=missing  normal=10258.096008185745
+   z=  gone  webapp_net_rx_bps            fault=missing  normal=10357.129048200144
+   z=  gone  webapp_mem_slope_pm          fault=missing  normal=0.0009869834413246939
+
+crash:webapp+net_delay:redis  (6 fault steps)
+   z=  gone  webapp_req_rate              fault=missing  normal=4.39213838012959
+   z=  gone  webapp_p95_s                 fault=missing  normal=0.06179879769618431
+   z=  gone  webapp_p50_s                 fault=missing  normal=0.03910090712742981
+   z=  gone  webapp_net_tx_bps            fault=missing  normal=10258.096008185745
+   z=  gone  webapp_net_rx_bps            fault=missing  normal=10357.129048200144
+   z=  gone  webapp_mem_slope_pm          fault=missing  normal=0.0009869834413246939
+
+hang:postgres  (54 fault steps)
+   z=  gone  pg_xact_rate                 fault=missing  normal=32.20496749630724
+   z=   new  webapp_log_timeout           fault=92.8889  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=3401.1  webapp_log_error             fault=547.3519  normal=0.0043
+   z=1182.3  webapp_p50_s                 fault=1.75  normal=0.0391
+
+hang:redis  (48 fault steps)
+   z=  gone  redis_ops_rate               fault=missing  normal=6.249429820014399
+   z=  gone  redis_evicted_rate           fault=missing  normal=0.0
+   z=   new  webapp_log_timeout           fault=93.6667  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=3441.2  webapp_log_error             fault=553.8125  normal=0.0043
+
+hang:redis+net_delay:postgres  (12 fault steps)
+   z=  gone  redis_used_vs_maxmemory      fault=missing  normal=0.01180300935925126
+   z=  gone  redis_reachable              fault=missing  normal=1.0
+   z=  gone  redis_ops_rate               fault=missing  normal=6.249429820014399
+   z=  gone  redis_evicted_rate           fault=missing  normal=0.0
+   z=  gone  postgres_reachable           fault=missing  normal=1.0
+   z=  gone  pg_xact_rate                 fault=missing  normal=32.20496749630724
+
+hang:webapp  (64 fault steps)
+   z=  gone  webapp_req_rate              fault=missing  normal=4.39213838012959
+   z=  gone  webapp_p95_s                 fault=missing  normal=0.06179879769618431
+   z=  gone  webapp_p50_s                 fault=missing  normal=0.03910090712742981
+   z=  gone  webapp_err_ratio             fault=missing  normal=0.0
+   z=   new  webapp_reachable             fault=0.0312  normal=1.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+
+hang:webapp+memory_leak:jellyfin  (7 fault steps)
+   z=  gone  webapp_req_rate              fault=missing  normal=4.39213838012959
+   z=  gone  webapp_p95_s                 fault=missing  normal=0.06179879769618431
+   z=  gone  webapp_p50_s                 fault=missing  normal=0.03910090712742981
+   z=  gone  webapp_err_ratio             fault=missing  normal=0.0
+   z=   new  webapp_reachable             fault=0.0  normal=1.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+
+jellyfin_stream:jellyfin  (117 fault steps)
+   z=   new  jellyfin_cpu_throttled       fault=0.0004  normal=0.0
+   z= 239.1  jellyfin_cpu_pct             fault=0.3417  normal=0.0017
+   z= 197.3  jellyfin_disk_write_bps      fault=472052.0492  normal=309.1018
+   z=  24.6  jellyfin_net_tx_bps          fault=259158.8099  normal=758.5649
+   z=  22.7  lxc_cpu_cores                fault=1.155  normal=0.418
+   z=  15.8  webapp_p50_s                 fault=0.0619  normal=0.0391
+
+memory_leak:jellyfin  (6 fault steps)
+   z=1691.3  webapp_disk_read_bps         fault=384805.273  normal=6.3127
+   z= 285.5  redis_disk_read_bps          fault=187665.2325  normal=16232.0249
+   z= 180.2  jellyfin_mem_slope_pm        fault=0.7174  normal=0.0004
+   z= 117.0  postgres_disk_read_bps       fault=54714.4578  normal=13.5617
+   z=  41.8  jellyfin_cpu_pct             fault=0.0611  normal=0.0017
+   z=  13.2  jellyfin_mem_pct             fault=0.6314  normal=0.1742
+
+memory_leak:jellyfin+net_delay:webapp  (12 fault steps)
+   z=   new  webapp_log_timeout           fault=69.6667  normal=0.0
+   z=   new  webapp_err_ratio             fault=1.0  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=2536.2  webapp_log_error             fault=408.1667  normal=0.0043
+   z=2091.6  webapp_p50_s                 fault=3.066  normal=0.0391
+   z= 473.3  webapp_p95_s                 fault=4.7773  normal=0.0618
+
+memory_leak:jellyfin+traffic_spike:webapp  (6 fault steps)
+   z=   new  probe_ok_ratio               fault=0.2085  normal=1.0
+   z=1048.9  webapp_p50_s                 fault=1.557  normal=0.0391
+   z= 254.0  probe_lat_mean_s             fault=1.4688  normal=0.0499
+   z= 235.3  webapp_p95_s                 fault=2.4057  normal=0.0618
+   z= 203.7  jellyfin_mem_slope_pm        fault=0.8107  normal=0.0004
+   z= 101.3  webapp_disk_read_bps         fault=23047.5536  normal=6.3127
+
+memory_leak:postgres  (30 fault steps)
+   z=   new  webapp_log_timeout           fault=15.9333  normal=0.0
+   z=   new  webapp_log_dns_fail          fault=15.6667  normal=0.0
+   z=   new  webapp_log_conn_refused      fault=0.2667  normal=0.0
+   z=   new  webapp_err_ratio             fault=0.0581  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.9432  normal=1.0
+   z=   new  postgres_running             fault=0.9333  normal=1.0
+
+memory_leak:postgres+traffic_spike:webapp  (6 fault steps)
+   z=   new  webapp_log_timeout           fault=31.0  normal=0.0
+   z=   new  webapp_err_ratio             fault=0.0242  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.4532  normal=1.0
+   z=   new  postgres_reachable           fault=0.8333  normal=1.0
+   z=   new  postgres_log_error           fault=16.5  normal=0.0
+   z=16939.9  postgres_disk_read_bps       fault=7917098.9234  normal=13.5617
+
+memory_leak:redis  (36 fault steps)
+   z=5769.7  redis_disk_read_bps          fault=3480638.8302  normal=16232.0249
+   z= 164.9  redis_cpu_pct                fault=0.5809  normal=0.0155
+   z= 149.7  redis_cpu_throttled          fault=0.5378  normal=0.0002
+   z=  36.5  redis_mem_pct                fault=0.889  normal=0.0498
+   z=  11.4  lxc_cpu_cores                fault=0.7858  normal=0.418
+   z=   9.5  webapp_p50_s                 fault=0.0528  normal=0.0391
+
+memory_leak:webapp  (42 fault steps)
+   z=   new  webapp_running               fault=0.6429  normal=1.0
+   z=   new  webapp_reachable             fault=0.5952  normal=1.0
+   z=   new  probe_ok_ratio               fault=0.699  normal=1.0
+   z=  51.2  webapp_mem_pct               fault=0.4336  normal=0.09
+   z=  24.1  webapp_cpu_throttled         fault=0.0257  normal=0.0
+   z=  18.2  webapp_cpu_pct               fault=0.0939  normal=0.0374
+
+net_delay:postgres  (30 fault steps)
+   z=  gone  pg_xact_rate                 fault=missing  normal=32.20496749630724
+   z=   new  webapp_log_timeout           fault=69.4667  normal=0.0
+   z=   new  webapp_err_ratio             fault=0.7671  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=2550.5  webapp_log_error             fault=410.4667  normal=0.0043
+   z=1315.9  webapp_p50_s                 fault=1.9433  normal=0.0391
+
+net_delay:postgres+traffic_spike:webapp  (18 fault steps)
+   z=  gone  postgres_reachable           fault=missing  normal=1.0
+   z=  gone  pg_xact_rate                 fault=missing  normal=32.20496749630724
+   z=  gone  pg_connections               fault=missing  normal=2.3338246131171703
+   z=   new  webapp_log_timeout           fault=698.8889  normal=0.0
+   z=   new  webapp_err_ratio             fault=0.5396  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+
+net_delay:redis  (29 fault steps)
+   z=   new  webapp_log_timeout           fault=0.2759  normal=0.0
+   z=   new  webapp_err_ratio             fault=0.0009  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.9274  normal=1.0
+   z= 257.8  webapp_p50_s                 fault=0.4121  normal=0.0391
+   z= 110.1  webapp_p95_s                 fault=1.1589  normal=0.0618
+   z=  76.9  probe_lat_mean_s             fault=0.4793  normal=0.0499
+
+net_delay:webapp  (18 fault steps)
+   z=   new  webapp_log_timeout           fault=58.6667  normal=0.0
+   z=   new  webapp_err_ratio             fault=0.8468  normal=0.0
+   z=   new  probe_ok_ratio               fault=0.0  normal=1.0
+   z=2158.9  webapp_p50_s                 fault=3.1633  normal=0.0391
+   z=2133.7  webapp_log_error             fault=343.3889  normal=0.0043
+   z= 477.0  webapp_p95_s                 fault=4.8142  normal=0.0618
+
+net_delay:webapp+net_partition:redis  (12 fault steps)
+   z=  gone  redis_used_vs_maxmemory      fault=missing  normal=0.01180300935925126
+   z=  gone  redis_ops_rate               fault=missing  normal=6.249429820014399
+   z=  gone  redis_net_tx_bps             fault=missing  normal=3959.2225761195104
+   z=  gone  redis_net_rx_bps             fault=missing  normal=964.6755532325413
+   z=  gone  redis_evicted_rate           fault=missing  normal=0.0
+   z=   new  webapp_log_timeout           fault=1.3333  normal=0.0
+
+net_partition:postgres  (66 fault steps)
+   z=  gone  postgres_reachable           fault=missing  normal=1.0
+   z=  gone  postgres_net_tx_bps          fault=missing  normal=16415.514786846652
+   z=  gone  postgres_net_rx_bps          fault=missing  normal=7985.726984838013
+   z=  gone  pg_xact_rate                 fault=missing  normal=32.20496749630724
+   z=  gone  pg_connections               fault=missing  normal=2.3338246131171703
+   z=   new  webapp_log_timeout           fault=295.4848  normal=0.0
+
+net_partition:redis  (71 fault steps)
+   z=  gone  redis_used_vs_maxmemory      fault=missing  normal=0.01180300935925126
+   z=  gone  redis_ops_rate               fault=missing  normal=6.249429820014399
+   z=  gone  redis_net_tx_bps             fault=missing  normal=3959.2225761195104
+   z=  gone  redis_net_rx_bps             fault=missing  normal=964.6755532325413
+   z=  gone  redis_evicted_rate           fault=missing  normal=0.0
+   z=   new  webapp_log_timeout           fault=0.2817  normal=0.0
+
+traffic_spike:webapp  (157 fault steps)
+   z=   new  probe_ok_ratio               fault=0.3096  normal=1.0
+   z= 954.6  webapp_p50_s                 fault=1.4205  normal=0.0391
+   z= 269.9  webapp_p95_s                 fault=2.7507  normal=0.0618
+   z= 227.7  probe_lat_mean_s             fault=1.3221  normal=0.0499
+   z=  80.5  postgres_cpu_throttled       fault=0.9976  normal=0.0094
+   z=  40.1  webapp_net_rx_bps            fault=50469.0987  normal=10357.129
