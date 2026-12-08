@@ -1,0 +1,93 @@
+\documentclass{article}
+\usepackage{te_preprint}
+
+\usepackage{amsmath,amsfonts,bm}
+\def\1{\bm{1}}
+
+\usepackage{hyperref}
+\hypersetup{pdftitle={Bayesian Self-Healing for Container Microservices},
+  pdfauthor={Benjamin Hospodar, Shamoun Yousuf}}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xspace}
+\usepackage{subcaption}
+\usepackage[capitalize]{cleveref}
+\crefname{section}{Sec.}{Secs.}
+\Crefname{section}{Sec.}{Secs.}
+\crefname{subsection}{Sec.}{Secs.}
+\Crefname{subsection}{Sec.}{Secs.}
+\crefname{appendix}{Appendix}{Appendices}
+\Crefname{appendix}{Appendix}{Appendices}
+\crefname{table}{Table}{Tables}
+\Crefname{table}{Table}{Tables}
+\crefname{figure}{Fig.}{Figs.}
+\Crefname{figure}{Fig.}{Figs.}
+\crefname{equation}{Eq.}{Eqs.}
+\Crefname{equation}{Eq.}{Eqs.}
+
+\creflabelformat{equation}{#2(#1)#3}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tabularx}
+
+\newcommand{\method}{\textsc{SelfHeal}\xspace}
+
+\title{Bayesian Self-Healing for Container Microservices:\\
+Diagnosis with Bayesian Networks and Remediation via Maximum Expected Utility}
+
+\author{%
+\authorname{Benjamin Hospodar}{1}\authorsep
+\authorname{Shamoun Yousuf}{1}}
+\affiliations{\textsuperscript{1}School of Computer Science, Carleton University\\
+  COMP~3106 (Introduction to Artificial Intelligence), Fall~2026}
+\links{\weblink{Code}{https://github.com/BenjaminHospodar/bayesian-container-agent}}
+\titlenote{Course project report draft. Live demo window: Dec~7--11,~2026.
+  Final report and implementation due Dec~11,~2026.}
+
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Self-hosted multi-container stacks fail in cascading ways: an upstream
+Postgres or Redis fault often surfaces first as webapp latency or 5xx errors,
+while noisy-neighbor CPU contention and bad deploys require different remedies.
+We present \method, a host-side autonomous self-healing agent for a live Docker
+testbed (webapp, Postgres, Redis, Jellyfin, plus Prometheus/Grafana
+observability). The agent discovers managed services from Docker
+\texttt{selfheal.*} labels, maintains sequential Bayesian Network posteriors
+over latent root causes given Prometheus/cAdvisor metrics and log features, and
+selects remediation actions by Maximum Expected Utility (MEU), preferring soft
+fixes (\texttt{noop}, cache flush, throttle low-priority Jellyfin) over
+disruptive restarts or rollbacks unless justified. Conditional probability
+tables are learned with Laplace/Dirichlet smoothing from a Python cascading-fault
+simulator and labeled fault-injection traces. This draft describes the
+architecture, methods, and planned evaluation (leave-one-fault-type-out
+cross-validation and three baselines). Quantitative results are not claimed
+here; they will be filled after seeded experiments complete.
+\end{abstract}
+
+\input{1intro}
+\input{2pilot}
+\input{3methods}
+\input{4experiments}
+\input{5related}
+\input{6discussion}
+
+{
+    \small
+    \bibliography{main}
+    \bibliographystyle{iclr2027_conference}
+}
+
+\appendix
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
+\crefalias{subsubsection}{appendix}
+\input{8appendix}
+
+\end{document}

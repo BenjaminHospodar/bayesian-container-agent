@@ -1,0 +1,28 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Probabilistic diagnosis.}
+Bayesian networks are a standard tool for reasoning under uncertainty about
+hidden causes given noisy observations~\citep{pearl1988probabilistic,koller2009pgm}.
+Our diagnosis graph is not a generic IT ontology; it is instantiated dynamically
+from Docker dependency labels so the same inference code tracks the live
+topology.
+
+\paragraph{Decision-theoretic control.}
+Maximum expected utility action selection is textbook AI decision
+theory~\citep{russell2020aima}. We specialize the utility model to container
+remediation costs (priority-weighted downtime vs.\ soft interventions) rather
+than learning a black-box policy.
+
+\paragraph{Cloud / microservice healing.}
+Industry systems often combine threshold alerts with runbooks or reinforcement
+learning over large fleets. Our scope is deliberately small and inspectable: a
+course-scale LXC testbed with explicit BN posteriors and MEU scores for demo and
+report auditability, plus sim-to-real transfer from a cascading-fault
+simulator---closer in spirit to classical model-based diagnosis than to opaque
+end-to-end RL.
+
+\paragraph{Observability stack.}
+Prometheus, cAdvisor, and exporters supply the evidence channels; we treat them
+as sensors, not remediation targets, matching operational practice that the
+control plane must outlive the data plane it repairs.

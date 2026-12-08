@@ -1,0 +1,74 @@
+\section{Methods}
+\label{sec:method}
+
+\subsection{Bayesian Network diagnosis}
+\label{sec:bn}
+
+\paragraph{Structure.}
+Let managed services and host resources form a DAG \(G\) whose edges follow
+\texttt{selfheal.depends\_on} (upstream faults propagate symptoms downstream;
+e.g., Postgres degradation \(\rightarrow\) webapp latency/5xx). Hidden root-cause
+variables \(C\) include per-service and host states such as
+\texttt{healthy}, \texttt{crashed}, \texttt{memory\_leak},
+\texttt{cpu\_starvation}, \texttt{bad\_deploy},
+\texttt{network\_degradation}, \texttt{disk\_full}, and related config/storage
+faults~\citep{pearl1988probabilistic,koller2009pgm}.
+
+\paragraph{Evidence.}
+At each polling tick \(t\), observers emit features \(E_t\) from:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=5mm]
+\item \textbf{Metrics} (Prometheus / cAdvisor / \texttt{docker stats}):
+  container up/health, CPU and memory vs.\ limit (with memory slope for leaks),
+  HTTP latency percentiles and 5xx ratio, Postgres connections/rollbacks, Redis
+  memory/hit ratio, disk usage.
+\item \textbf{Logs}: error-rate bursts and signatures for OOM, connection
+  refused, timeouts, and disk-full---preferring statistical anomaly features
+  over brittle exact-string rules.
+\end{itemize}
+
+\paragraph{Sequential belief updating.}
+We maintain \(P(C \mid E_{1:t})\) across ticks so short spikes do not dominate
+and cascading symptoms can isolate the upstream cause rather than the loudest
+downstream service~\citep{russell2020aima}.
+
+\paragraph{CPT learning.}
+Conditional probability tables are estimated from simulator episodes and
+fault-injection CSVs with Laplace / Dirichlet smoothing so zero-count symptom
+combinations in leave-one-fault-type-out (LOFO) folds do not collapse to
+\(\mathrm{NaN}\) or zero posteriors.
+
+\subsection{Maximum Expected Utility remediation}
+\label{sec:meu}
+
+At each decision step the planner evaluates actions
+\(a \in \mathcal{A}\) (including \texttt{noop} / wait-and-observe):
+\begin{equation}
+a^{*}=\arg\max_{a\in\mathcal{A}}
+\sum_{c} P(c\mid E_{1:t})\,P(\mathrm{resolve}\mid c,a)\,V(\mathrm{priority})
+-\mathrm{Cost}(a).
+\label{eq:meu}
+\end{equation}
+Action families and utility principles:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=5mm]
+\item \texttt{noop}: zero disruption; preferred under high posterior entropy.
+\item \texttt{flush\_cache}: \texttt{redis-cli FLUSHALL}; low cost.
+\item \texttt{throttle\_low\_priority} / \texttt{unthrottle}: e.g.\ cap Jellyfin
+  CPUs during contention to protect high-priority services.
+\item \texttt{restart\_container}: medium--high cost by priority and statefulness
+  (Postgres $>$ webapp $>$ Jellyfin).
+\item \texttt{rollback\_deploy}:
+  \texttt{WEBAPP\_TAG=v1 docker compose up -d --no-deps webapp} for bad deploys
+  where restarting \texttt{v2} repeatedly fails.
+\item Targeted admin actions (\texttt{cleanup\_disk}, remount/update) when
+  storage/config faults dominate the posterior.
+\end{itemize}
+
+\subsection{Shared sim/live interface}
+\label{sec:adapter}
+
+The cascading-fault simulator and live Docker observers/actuators sit behind a
+shared environment adapter so the same \texttt{BNDiagnosis} and
+\texttt{MEUPlanner} code runs in offline episodes and on live containers.
+Every tick emits a structured JSONL audit record (timestamp, evidence,
+posteriors, expected utilities, chosen action, optional ground-truth fault) for
+metrics and incident timelines.

@@ -1,0 +1,66 @@
+\section{Testbed and Observability}
+\label{sec:testbed}
+
+\subsection{Managed stack}
+\label{sec:stack}
+
+The Compose project \texttt{selfheal} (deployed at \texttt{/opt/selfheal} on the
+LXC) separates \emph{managed} services the agent may remediate from
+\emph{protected} observability and traffic services it must never restart,
+throttle, or kill.
+
+\begin{table}[t]
+\centering
+\caption{Services in the live testbed. Priorities and dependencies come from
+Docker labels, not hardcoded lists.}
+\label{tab:services}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Service & Role & Priority & Notes \\
+\midrule
+\texttt{webapp} & FastAPI app (:8080) & high & depends on postgres, redis \\
+\texttt{postgres} & Postgres~17 & high & exporter :9187 \\
+\texttt{redis} & Redis~7 (128\,MB LRU) & high & exporter :9121 \\
+\texttt{jellyfin} & Media (:8096) & low & CPU contention neighbor \\
+\texttt{prometheus} & Metrics (5\,s scrape) & --- & protected \\
+\texttt{grafana} & Dashboards (:3000) & --- & protected \\
+\texttt{cadvisor}/exporters & Container/host metrics & --- & protected \\
+\texttt{loadgen} & Steady HTTP load & --- & protected \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every managed service declares:
+\begin{verbatim}
+selfheal.managed=true
+selfheal.priority=high|low
+selfheal.depends_on=postgres,redis   # optional
+\end{verbatim}
+Discovery builds the topology DAG at runtime so newly labelled containers are
+monitored without code edits. During agent runs,
+\texttt{RESTART\_POLICY=no}; Baseline~1 alone may temporarily set
+\texttt{unless-stopped}.
+
+\subsection{Fault injection and labeled data}
+\label{sec:faults}
+
+\texttt{faults/inject.py} (stdlib Python, root on the LXC) supports
+\texttt{list}, \texttt{inject}, \texttt{status}, \texttt{revert},
+\texttt{reset}, and seeded \texttt{run} episodes that append ground truth to
+\texttt{faults/logs/episodes.jsonl}. Represented fault families include crash,
+memory leak, CPU starvation / noisy neighbor, bad deploy (webapp image
+\texttt{v2}), network degradation, disk full, and related storage/config
+faults. \texttt{faults/collect.py} joins episodes with Prometheus series and
+saved container logs into \texttt{faults/data/steps.csv} and
+\texttt{episodes.csv} for CPT learning. After any live injection, hygiene
+requires \texttt{./faults/inject.py reset} and a clean
+\texttt{docker compose ps} (webapp on \texttt{v1}, limits restored).
+
+\subsection{Agent placement}
+\label{sec:placement}
+
+The Python agent runs in a host \texttt{.venv} (Python~3.12), not inside
+\texttt{docker-compose.yml}, so stack remediation cannot terminate the
+controller. Observers query Prometheus and Docker stats/logs; actuators use the
+Docker SDK / Compose for safe actions only on managed containers.

@@ -1,0 +1,32 @@
+\section{Implementation Notes}
+\label{appendix:impl}
+
+\paragraph{Repository layout.}
+Project code lives under the \texttt{bayesian-container-agent} / final-project
+tree: \texttt{infra/} (Compose, webapp, Prometheus, Grafana, \texttt{faults/}),
+\texttt{agent/} (discovery, BN, MEU, observers, actuators),
+\texttt{simulator/}, \texttt{baselines/}, \texttt{experiments/}, and
+\texttt{tests/}.
+
+\paragraph{Protected containers.}
+Actuators refuse actions on \texttt{prometheus}, \texttt{grafana},
+\texttt{cadvisor}, \texttt{*-exporter}, and \texttt{loadgen}.
+
+\paragraph{Bad deploy.}
+The regression image is \texttt{selfheal-webapp:v2}; rollback is an image tag
+change via Compose, not an environment-variable flip alone.
+
+\paragraph{Decision log schema (planned fields).}
+\texttt{timestamp}, \texttt{evidence}, \texttt{posteriors},
+\texttt{expected\_utilities}, \texttt{chosen\_action},
+\texttt{ground\_truth\_fault}.
+
+\section{Course Logistics}
+\label{appendix:course}
+
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=5mm]
+\item Course: COMP~3106, Fall~2026, Carleton University (Prof.\ Zinovi Rabinovich).
+\item Team: Benjamin Hospodar (101268107), Shamoun Yousuf (101257000).
+\item Rubric emphasis: report (52\%), demo (20\%), implementation/git (16\%).
+\item Live demo window: Dec~7--11,~2026; implementation and report due Dec~11,~2026.
+\end{itemize}

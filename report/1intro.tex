@@ -1,0 +1,53 @@
+\section{Introduction}
+\label{sec:intro}
+
+Multi-container self-hosted services couple tightly through network and
+resource dependencies. When Postgres saturates connections, Redis memory
+pressure rises, or a low-priority media container starves the host CPU, the
+loudest symptom is often a high-priority webapp that is merely downstream of
+the true fault. Rule-based restart scripts restart the alerting container and
+can amplify outages; Docker's built-in restart policy cannot distinguish a
+crashed process from a bad deploy that will fail again after every restart.
+
+COMP~3106 asks for an AI approach to this setting. Our project,
+\texttt{bayesian-container-agent} (\method), runs a host-side Python agent
+outside the compose stack so remediation cannot kill the controller. The agent
+combines two classical AI methods from the course:
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=8mm]
+\item \textbf{Bayesian Network (BN) diagnosis.} A DAG mirrors discovered
+  \texttt{selfheal.depends\_on} edges. Hidden nodes are per-service and
+  host-level fault states; evidence nodes are discretized metrics and log
+  anomaly features. Beliefs update sequentially as
+  \(P(C \mid E_{1:t})\) so transient spikes do not trigger knee-jerk restarts.
+\item \textbf{Maximum Expected Utility (MEU) remediation.} Candidate actions
+  (including \texttt{noop}) are scored by expected resolve probability times
+  service priority value, minus disruption cost, preferring soft fixes when
+  posterior entropy is high.
+\end{enumerate}
+
+The live testbed is a Proxmox Debian LXC (\texttt{10.0.0.224}) running Compose
+project \texttt{selfheal}: managed services \texttt{webapp}, \texttt{postgres},
+\texttt{redis}, and \texttt{jellyfin}, plus protected observability/traffic
+containers (\texttt{prometheus}, \texttt{grafana}, \texttt{cadvisor}, exporters,
+\texttt{loadgen}). Fault injection and labeled episode collection
+(\texttt{faults/inject.py}, \texttt{faults/collect.py}) produce training CSVs
+under \texttt{faults/data/}. A fast Python cascading-fault simulator supplies
+thousands of offline episodes for CPT learning and leave-one-fault-type-out
+(LOFO) studies before sim-to-real transfer.
+
+\paragraph{Contributions (planned report).}
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=8mm]
+\item A dynamic, label-driven BN+MEU control loop that onboards new
+  \texttt{selfheal.managed=true} services without hardcoded topology.
+\item Shared diagnosis/planning code behind simulator and live Docker adapters
+  for clean sim-to-real comparison.
+\item An evaluation protocol with LOFO generalization, three required baselines
+  (\texttt{docker\_restart}, \texttt{threshold\_rules}, \texttt{random\_policy}),
+  and metrics MTTR, root-cause accuracy, unnecessary actions, and downtime
+  (mean \(\pm\) std across seeds).
+\end{enumerate}
+
+This draft autofills known project facts and leaves experimental tables as
+honest placeholders until seeded runs finish. Course deadlines: live demo
+\textbf{Dec~7--11,~2026}; GitHub implementation and final report
+\textbf{Dec~11,~2026}.

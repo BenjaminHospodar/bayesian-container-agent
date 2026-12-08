@@ -1,0 +1,66 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\paragraph{Status.}
+This section documents the \emph{planned} evaluation protocol aligned with the
+course rubric. We do \textbf{not} invent numerical results in this draft.
+Tables and figures will be populated from seeded JSON/CSV run artifacts once
+LOFO and baseline benchmarks complete.
+
+\subsection{Protocol}
+\label{sec:protocol}
+
+\paragraph{Leave-One-Fault-Type-Out (LOFO).}
+Train BN parameters on \(K-1\) fault types, test diagnosis on the held-out type,
+repeat for all \(K\) types. Report per-fault accuracy and confusion matrices on
+simulator traces with ground truth first, then on collected live traces where
+available.
+
+\paragraph{Three baselines (same seeded scenarios).}
+\begin{enumerate}[noitemsep,topsep=2pt,leftmargin=8mm]
+\item \texttt{docker\_restart}: native
+  \texttt{RESTART\_POLICY=unless-stopped}, no external agent (then restore
+  \texttt{RESTART\_POLICY=no}).
+\item \texttt{threshold\_rules}: deterministic restarts when health fails,
+  5xx exceeds a fixed rate, or memory exceeds a fixed threshold.
+\item \texttt{random\_policy}: uniform random valid action when an anomaly is
+  detected.
+\end{enumerate}
+
+\paragraph{Sim-to-real.}
+Compare BN+MEU trained in the simulator when evaluated in-sim versus on the live
+Docker stack, covering single faults, noisy-neighbor contention, bad-deploy
+rollback, newly labelled container onboarding, and compound faults.
+
+\paragraph{Metrics (mean \(\pm\) std across seeds).}
+Mean time to recovery (MTTR); root-cause identification accuracy (with confusion
+matrix); unnecessary actions per incident; total service downtime; plus p95/p99
+latency and 5xx ratio over the incident window. Qualitative artifacts: belief /
+utility incident timelines from the JSONL decision log.
+
+\subsection{Placeholder results}
+\label{sec:placeholder}
+
+\begin{table}[t]
+\centering
+\caption{Placeholder for seeded benchmark summary (to be filled; no fabricated
+numbers).}
+\label{tab:results-placeholder}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & MTTR (s) & RCA acc. & Unnec.\ acts & Downtime (s) \\
+\midrule
+BN+MEU (\method) & --- & --- & --- & --- \\
+\texttt{docker\_restart} & --- & --- & --- & --- \\
+\texttt{threshold\_rules} & --- & --- & --- & --- \\
+\texttt{random\_policy} & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Demo readiness (13 minutes: 8\,min demo + 5\,min Q\&A) targets: (1)~upstream
+DB/Redis fault vs.\ downstream webapp symptom isolation; (2)~Jellyfin CPU
+starvation throttled without restarting webapp; (3)~bad deploy rolled back where
+restart policy fails; (4)~live onboarding of a new
+\texttt{selfheal.managed=true} container.
