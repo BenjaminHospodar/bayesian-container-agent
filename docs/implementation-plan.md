@@ -4,6 +4,7 @@
 **Urgency:** Live demo window is **Dec 7–11**; implementation + report due **Dec 11**. Infra/testbed is done; **all AI + evaluation packages are still missing**. Training CSVs **already on `main`** (`faults/data/{steps,episodes}.csv` + `collect-report.txt`, commit `cdc70e2`) — CPT learning can start immediately.
 
 **Source of truth:** `AGENTS.md` (repo root). Proposal PDF: Project store `uploads/COMP 3106 - Project Proposal (2).pdf`.  
+**Team stories (by person):** [`docs/team-stories.md`](team-stories.md).  
 **Repo:** [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (infra currently at repo root; create `agent/`, `simulator/`, `baselines/`, `experiments/`, `tests/` as siblings).
 
 **Skills to drive implementation:** `.cursor/skills/{bn-meu-agent,cascading-fault-simulator,lofo-baseline-experiments,live-docker-fault-hygiene}/SKILL.md`
