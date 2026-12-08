@@ -26,6 +26,13 @@ def load_jsonl(p: Path) -> list[dict]:
     return [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
 
 
+def top_belief(first: dict | None, during: list[dict]) -> str:
+    rec = first or (during[min(6, len(during) - 1)] if during else None)
+    if not rec or "posteriors" not in rec:          # baselines keep no belief
+        return ""
+    return rec["posteriors"]["top"][0][0]
+
+
 def fixes(action: str, fault: str, params: dict) -> bool:
     state = FAULT_TO_STATE.get(fault, fault)
     if fault == "jellyfin_stream" and params.get("mode") == "direct":
@@ -34,7 +41,8 @@ def fixes(action: str, fault: str, params: dict) -> bool:
 
 
 def score(run_dir: Path) -> pd.DataFrame:
-    audit = load_jsonl(run_dir / "agent.jsonl")
+    a = run_dir / "agent.jsonl"          # absent for docker_restart (no process: Docker itself acts)
+    audit = load_jsonl(a) if a.exists() else []
     eps = load_jsonl(run_dir / "episodes.jsonl")
     rows = []
     for ep in eps:
@@ -58,8 +66,7 @@ def score(run_dir: Path) -> pd.DataFrame:
             "downtime_s": ep.get("downtime_s"),
             "first_action": (f"{first['chosen_action']['action']}:{first['chosen_action']['target']}"
                              f" @{first['timestamp'] - t0:.0f}s") if first else "none",
-            "first_top_belief": first["posteriors"]["top"][0][0] if first else
-                                (during[min(6, len(during) - 1)]["posteriors"]["top"][0][0] if during else ""),
+            "first_top_belief": top_belief(first, during),
             "actions": len(acts),
             "fixing_action_taken": bool(useful) if not legit or state == "transcode" else None,
             "unnecessary": len(acts) - len(useful[:1]),

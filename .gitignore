@@ -52,3 +52,4 @@ faults/state/
 runs/
 experiments/results/**/rows.csv
 experiments/results/**/episodes.csv
+experiments/results/**/episodes_scored.csv
