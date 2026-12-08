@@ -650,6 +650,19 @@ def cmd_revert(a):
             do_revert(r)
 
 
+def trim_visits() -> None:
+    """Empty the webapp's `visits` table. Every request runs SELECT count(*) on it, so at
+    loadgen's ~5 req/s it grows ~430k rows/day and latency creeps up with it (4.7M rows had
+    pushed p95 from ~0.06 s to ~0.24 s and Postgres to ~47% CPU at idle). Resetting it keeps
+    the healthy baseline stable across episodes, runs and days."""
+    if not running("postgres") or inspect("postgres", "{{.State.Paused}}") == "true":
+        return
+    r = subprocess.run(["docker", "exec", cname("postgres"), "psql", "-U", "app", "-d", "app",
+                        "-c", "TRUNCATE visits"], capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"  visits table not trimmed: {(r.stderr or r.stdout).strip()[:200]}")
+
+
 def cmd_reset(_):
     """Back to baseline no matter what: revert known faults, then sweep for leftovers."""
     for r in load_state():
@@ -694,6 +707,7 @@ def cmd_reset(_):
                        f'rm -f {MARK}_*', check=False)
     redis = CacheFull("cache_full", [], "")
     redis.revert("redis", {}, {"old_policy": "allkeys-lru"})
+    trim_visits()
     ok = wait_healthy(60)
     print("baseline restored" + ("" if ok else " (webapp still unhealthy after 60s!)"))
 
@@ -764,8 +778,12 @@ def cmd_run(a):
         while time.time() - t0 < a.duration:
             ok, lat = probe()
             samples.append({"t": now(), "ok": ok, "lat": round(lat, 3)})
-            if recovered_at is None and all(not is_active(r) for r in recs) and len(samples) >= 5 \
-                    and all(s["ok"] for s in samples[-5:]):
+            # --slo-recovery: legit load (traffic_spike, jellyfin_stream) keeps running until its
+            # TTL, so it can't "stop being active"; it counts as recovered once the webapp meets
+            # its SLO again (5 consecutive probes OK and under --slo-latency).
+            pending = [r for r in recs if not (a.slo_recovery and r.get("legit")) and is_active(r)]
+            slo_ok = all(s["ok"] and (not a.slo_recovery or s["lat"] < a.slo_latency) for s in samples[-5:])
+            if recovered_at is None and not pending and len(samples) >= 5 and slo_ok:
                 recovered_at = samples[-5]["t"]
                 if not a.hold:
                     break
@@ -793,7 +811,7 @@ def cmd_run(a):
             "causes": [r["cause"] for r in recs] or ["none"],
             "faults": [{k: r.get(k) for k in ("id", "fault", "target", "params", "legit", "injected_at")} for r in recs],
             "t_warmup": t_warm, "t_start": round(t0, 3), "t_end": now(), "recovered_at": recovered_at,
-            "hold": a.hold,
+            "hold": a.hold, "slo_recovery": a.slo_recovery,
             "mttr_s": round(recovered_at - t0, 1) if recovered_at else None,
             "timed_out": recovered_at is None,
             "downtime_s": downtime,
@@ -833,6 +851,9 @@ def main():
                    help="chance an episode injects nothing (normal-behaviour data; use ~0.15 for collection)")
     p.add_argument("--hold", action="store_true",
                    help="keep the episode running for the full --duration even after recovery (data collection)")
+    p.add_argument("--slo-recovery", action="store_true",
+                   help="legit-load faults count as recovered when the webapp meets its SLO (agent evaluation)")
+    p.add_argument("--slo-latency", type=float, default=0.5, help="probe latency SLO in seconds for --slo-recovery")
     p.set_defaults(fn=cmd_run)
     a = ap.parse_args()
     if os.geteuid() != 0 and not os.access("/var/run/docker.sock", os.W_OK):

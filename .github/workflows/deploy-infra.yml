@@ -1,8 +1,8 @@
 # Self-hosted runner on the LXC. Pulls main and updates the live stack.
 # The runner host must have rsync installed, and /opt/selfheal must be owned by
 # the runner user (ghrunner) so it can sync files and read .env.
-# Does not inject faults. Leaves .env, media/ and all fault-run output
-# (faults/logs, faults/data, faults/state) on the machine.
+# Does not inject faults. Leaves .env, media/, all fault-run output
+# (faults/logs, faults/data, faults/state), the agent's .venv/ and its audit logs (runs/) on the machine.
 name: Deploy infra
 
 on:
@@ -51,6 +51,8 @@ jobs:
             --exclude faults/state/ \
             --exclude __pycache__/ \
             --exclude .git/ \
+            --exclude .venv/ \
+            --exclude runs/ \
             "$GITHUB_WORKSPACE/repo/" /opt/selfheal/
           cd /opt/selfheal
           docker compose up -d --build
