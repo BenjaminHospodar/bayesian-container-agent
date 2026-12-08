@@ -28,3 +28,8 @@ artifacts/raw/
 faults/logs/
 faults/data/
 faults/state/
+
+# Agent / experiment run artifacts (audit logs, per-row outputs). Summaries + figures are committed.
+runs/
+experiments/results/**/rows.csv
+experiments/results/**/episodes.csv
