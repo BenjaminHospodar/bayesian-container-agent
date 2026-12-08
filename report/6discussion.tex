@@ -1,4 +1,7 @@
-\section{Limitations and Future Work}
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Limitations and Future Work}
 \label{sec:limitations}
 
 \paragraph{Limitations.}
@@ -17,6 +20,18 @@ held-out episodes; expand fault coverage for multi-fault compounds; automate
 end-to-end seeded benchmark plots from JSONL artifacts; and explore limited
 online CPT updates when new labelled services appear---without sacrificing the
 inspectability that distinguishes \method from opaque policies.
+
+\subsection{Implications}
+\label{sec:implications}
+
+If seeded experiments confirm the planned LOFO and baseline protocol, the
+implication is that classical BN diagnosis plus MEU can yield inspectable
+self-healing on a small Docker stack without opaque end-to-end policies---useful
+as a teaching-scale demonstration of probabilistic and decision-theoretic AI on
+cascading faults. Negative or mixed results would still clarify where smoothed
+CPTs and hand-tuned utilities fail to transfer from simulation to live
+containers, guiding tighter fault coverage and cost calibration rather than
+abandoning model-based diagnosis.
 
 \section{Conclusions}
 \label{sec:conclusion}

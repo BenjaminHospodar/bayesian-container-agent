@@ -1,5 +1,7 @@
 \documentclass{article}
 \usepackage{te_preprint}
+% Room for the Carleton wordmark in the first-page header above the rule.
+\geometry{headheight=34pt,headsep=14pt}
 
 \usepackage{amsmath,amsfonts,bm}
 \def\1{\bm{1}}
@@ -43,25 +45,22 @@ via Bayesian Networks and Utility Optimization}
 \authorname{Shamoun Yousuf (101257000)}{1}}
 \affiliations{\textsuperscript{1}Carleton University, School of Computer Science\\
   COMP~3106 (Introduction to Artificial Intelligence), Fall~2026 (F26)}
-\links{\weblink{Code}{https://github.com/BenjaminHospodar/bayesian-container-agent}}
-\reportdate{December 2026}
+\links{\weblink{Implementation (GitHub)}{https://github.com/BenjaminHospodar/bayesian-container-agent}}
+% Date lives in the top-right header (same row as the logo), not under the title.
+\reportdate{}
 \titlenote{Course project report draft. Live demo window: Dec~7--11,~2026.
   Final report and implementation due Dec~11,~2026.}
 
-% Carleton mark has a solid black background; place it on a matching black strip.
-\newcommand{\carletonlogostrip}{%
-  \noindent
-  \colorbox{black}{%
-    \makebox[\dimexpr\textwidth-2\fboxsep\relax][c]{%
-      \includegraphics[height=1.15cm]{figures/carleton-logo.png}%
-    }%
-  }\par
-  \vspace{10pt}%
+% Full Carleton wordmark+shield (black/red on white) top-left; date top-right;
+% both sit above the fancyhdr horizontal rule (no black strip).
+\logos{%
+  \raisebox{-0.35\height}{\includegraphics[height=1.05cm]{figures/carleton-logo-full.png}}%
+}{%
+  \raisebox{0.15cm}{\small\color{tpmuted}December 11th, 2026}%
 }
 
 \begin{document}
 
-\carletonlogostrip
 \maketitle
 
 \begin{abstract}
@@ -83,10 +82,22 @@ cross-validation and three baselines). Quantitative and qualitative results are
 left as stubs until seeded experiments complete; no numbers are fabricated here.
 \end{abstract}
 
-% Rubric-aligned report structure (COMP 3106 Project Report /52):
-% Background & Objectives; Prior Work; Methods; Dataset/Environment;
-% Validation; Quantitative Results; Qualitative Results;
-% Limitations & Future Work; Conclusions; Novelty; References.
+\section*{Statement of Contributions}
+\phantomsection\label{sec:contributions}
+This project is completed by a group of two. Both authors made a
+\textbf{significant} and \textbf{approximately equal} contribution.
+Benjamin Hospodar (101268107) led live Docker testbed / fault-injection hygiene,
+host-side agent control-loop integration, and report scaffolding.
+Shamoun Yousuf (101257000) led cascading-fault simulator and CPT learning,
+BN/MEU core design, and experiment/baseline planning.
+Both co-authored architecture decisions, documentation, and weekly repository
+commits.
+
+% Course report outline (COMP 3106 F26 Project PDF) + rubric (/52):
+% Front matter; Statement of contributions; Introduction (+ related work);
+% Methods (AI methods, dataset/environment, validation); Results (qual/quant);
+% Discussion (limitations/future, implications); References; GitHub link.
+% Page limit: 10 pages max (letter, >=0.5" margins, >=10pt) including all matter.
 \input{1intro}
 \input{5related}
 \input{3methods}
