@@ -130,6 +130,11 @@ cd /opt/selfheal
 `legit_load=1` in the CSVs): nothing is broken, so disruptive actions should be scored as harmful.
 `jellyfin_stream` needs `JELLYFIN_API_KEY` in `.env` (Jellyfin → Dashboard → API Keys).
 
+`reset` also empties the webapp's `visits` table. Every request runs `SELECT count(*)` on it, so
+at loadgen's ~5 req/s it grows ~430k rows/day and the "healthy" latency drifts upward (4.7M rows
+had pushed p95 from ~0.06 s to ~0.24 s and Postgres to ~47% CPU at idle). Since every `run`
+episode starts with a reset, the healthy baseline stays stable across episodes and days.
+
 ### Seeded scenario runs (ground truth for training / evaluation)
 
 ```bash
@@ -199,3 +204,42 @@ discretizing rather than dropping the row.
 `--report` prints, per cause, the features that deviate most from normal (z-score against the
 `none` rows): a sanity check that the faults have distinguishable signatures before you
 discretize the features and fit the Bayesian network.
+
+## 6. The agent (BN diagnosis + MEU remediation)
+
+Design: [`docs/agent-build-plan.md`](docs/agent-build-plan.md). Code: `agent/` (discovery, features,
+discretizer, Bayesian network + forward filter, MEU planner, live observer/actuators, loop),
+`simulator/`, `baselines/`, `experiments/`, `tests/`. Runs from a host-side Python 3.12 `.venv`,
+**outside** `docker-compose.yml`.
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/pytest -q                                   # unit + simulator tests
+
+.venv/bin/python -m experiments.fit_cpts              # steps.csv -> agent/artifacts/model.json
+.venv/bin/python -m experiments.diagnosis_cv          # 5-fold-by-episode accuracy + confusion matrix
+.venv/bin/python -m experiments.lofo                  # leave-one-fault-type-out
+.venv/bin/python -m experiments.run_policies --seeds 0 1 2 3 4   # BN+MEU vs 3 baselines (sim)
+.venv/bin/python -m simulator.run --fault hang:postgres --audit runs/sim.jsonl   # one scenario
+.venv/bin/python -m experiments.plots timeline runs/sim.jsonl --out timeline.png
+```
+
+Results (tables + figures) land in `experiments/results/<experiment>/`.
+
+**Live.** On the LXC (`cd /opt/selfheal`), with `RESTART_POLICY=no`:
+
+```bash
+.venv/bin/python -m agent.loop --dry-run              # decide + audit, never act (start here)
+.venv/bin/python -m agent.loop                        # act; JSONL audit in runs/agent-<ts>.jsonl
+# from a laptop, over one multiplexed ssh connection:
+.venv/bin/python -m agent.loop --remote root@10.0.0.224 --dry-run
+```
+
+Every tick appends one JSONL record: `timestamp`, `evidence` (abnormal features + bins), `metrics`,
+`posteriors` (top hypotheses + per-service marginals), `expected_utilities` (every candidate action),
+`chosen_action`, `rationale`, `ground_truth_fault` (from `faults/state`, audit only).
+
+Actions (only on `selfheal.managed=true` services; never Prometheus/Grafana/cAdvisor/exporters/loadgen):
+`restart_container` (unpauses a paused container first), `redeploy_known_good` (compose up from the
+base file + `.env`, i.e. `WEBAPP_TAG=v1`), `reconnect_network`, `flush_cache`,
+`throttle_low_priority` / `unthrottle` (`docker update --cpus`).
