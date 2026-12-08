@@ -222,3 +222,21 @@ Results (tables + figures) land in `experiments/results/<experiment>/`.
 
 
 `./faults/inject.py run --slo-recovery` scores legit-load episodes on webapp SLO recovery. The deploy workflow rsync excludes `.venv/` and `runs/` on the LXC.
+
+.venv/bin/python -m agent.loop                        # act; JSONL audit in runs/agent-<ts>.jsonl
+# from a laptop, over one multiplexed ssh connection:
+.venv/bin/python -m agent.loop --remote root@10.0.0.224 --dry-run
+```
+
+Every tick appends one JSONL record: `timestamp`, `evidence` (abnormal features + bins), `metrics`,
+`posteriors` (top hypotheses + per-service marginals), `expected_utilities` (every candidate action),
+`chosen_action`, `rationale`, `ground_truth_fault` (from `faults/state`, audit only).
+
+Actions (only on `selfheal.managed=true` services; never Prometheus/Grafana/cAdvisor/exporters/loadgen):
+`restart_container` (unpauses a paused container first), `redeploy_known_good` (compose up from the
+base file + `.env`, i.e. `WEBAPP_TAG=v1`), `reconnect_network`, `flush_cache`,
+`throttle_low_priority` / `unthrottle` (`docker update --cpus`).
+
+## 7. Live demo walkthrough
+
+On `root@10.0.0.224` with Grafana dashboard **Self-Healing Testbed** open:
