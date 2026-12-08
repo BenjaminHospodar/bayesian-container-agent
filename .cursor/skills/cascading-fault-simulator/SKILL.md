@@ -15,19 +15,17 @@ Canonical spec: [`AGENTS.md`](../../../AGENTS.md). Live fault catalog: [`faults/
 ## Goals
 
 1. Generate **thousands** of labelled episodes offline (seconds, not hours).
-2. Fit smoothed CPTs the BN loads for live inference.
-3. Share the same observation/action interface as the live Docker backend.
+2. Evaluate policies (BN+MEU vs baselines) at scale on seeded scenarios; CPTs come from real data.
+3. Share the same observation/action interface as the live Docker backend (`agent/backend.py`).
 
-## Layout
+## Layout (as built)
 
 ```text
 simulator/
-  env.py            # CascadingFaultSim implementing EnvironmentBackend
-  cascade.py        # Upstream → downstream symptom propagation + noise
-  faults.py         # Fault types aligned with inject.py catalog
-  cpt_learn.py      # Count → Dirichlet/Laplace smoothed CPTs → JSON
-  generate.py       # CLI: --seed --episodes → episodes/steps artifacts
-  __init__.py
+  sim.py            # SimBackend: replays real steps.csv rows per hidden state; SIM_EFFECT action mechanics
+  runner.py         # run_episode + scoring (MTTR, downtime, unnecessary actions, RCA)
+  run.py            # CLI: replay one scenario with any policy, JSONL audit
+experiments/fit_cpts.py   # steps.csv -> agent/artifacts/model.json
 ```
 
 ## EnvironmentBackend (shared with live agent)
@@ -52,14 +50,16 @@ Map sim causes to injector names used in `causes` / CSV `fault_types`:
 |---|---|---|
 | crash | `crash` | up=0 |
 | hang | `hang` | pause |
-| memory_leak | `memory_leak` | mem slope ↑ |
-| cpu_starvation | `cpu_spike` / `jellyfin_stream` | contention on 2-core LXC |
-| cache_pressure | `cache_full` | redis OOM / rejected |
-| network_degradation | `net_delay`, `net_partition` | latency / partition |
-| bad_config | `bad_config` | health green, 5xx |
-| bad_deploy | `bad_deploy` | webapp:v2 |
-| disk_full | `disk_full` | needs faultdisk on live |
-| none / legit_load | null / `traffic_spike` | `legit_load=1` → punish disruptive acts |
+| mem | `memory_leak` | mem slope ↑ |
+| cpu | `cpu_spike` | contention on 2-core LXC |
+| cache | `cache_full` | redis OOM / rejected |
+| net_delay | `net_delay` | latency / loss |
+| net_partition | `net_partition` | exporter gone, conn refused |
+| config | `bad_config` | health green, 5xx |
+| deploy | `bad_deploy` | webapp:v2 |
+| load (legit) | `traffic_spike` | don't fix destructively |
+| transcode / stream_direct (legit) | `jellyfin_stream` | split by jellyfin CPU; throttle vs noop |
+| (no data) | `disk_full` | needs faultdisk on live |
 
 Default managed topology: `postgres`, `redis` → `webapp`; `jellyfin` low priority independent (contention via host CPU).
 
@@ -72,22 +72,24 @@ Default managed topology: `postgres`, `redis` → `webapp`; `jellyfin` low prior
 
 ## CPT learning
 
+CPTs are fit from the **real** labelled data (`faults/data/steps.csv`), not from the simulator
+(that would be circular). The simulator (`simulator/sim.py`) replays real rows per hidden state
+and applies action effects (`SIM_EFFECT`) for policy evaluation.
+
 ```bash
-.venv/bin/python -m simulator.generate --seed 0 --episodes 5000 --out artifacts/sim/
-.venv/bin/python -m simulator.cpt_learn --steps artifacts/sim/steps.csv --out agent/artifacts/cpts.json --alpha 1.0
-# When teammate CSVs land on LXC / are copied in:
-.venv/bin/python -m simulator.cpt_learn --steps faults/data/steps.csv --out agent/artifacts/cpts_live.json --alpha 1.0
+.venv/bin/python -m experiments.fit_cpts          # -> agent/artifacts/model.json (alpha, temper in experiments/common.py)
+.venv/bin/python -m experiments.lofo              # LOFO folds drop every episode containing the held-out type
+.venv/bin/python -m experiments.run_policies --seeds 0 1 2 3 4
 ```
 
 Rules:
-- Always smooth (`alpha > 0`); never leave zero-probability cells (LOFO will hold out fault types).
-- Persist both structure metadata (node names, parent order) and tables.
-- Support filtering by `fault_types` for LOFO training folds (exclude held-out type before counting).
+- Always smooth: Dirichlet prior = pooled (feature type, relation, state) template, itself Laplace-smoothed; never zero cells.
+- `model.json` stores counts + pooled templates + discretizer thresholds; `BNDiagnosis.compile(topology)` rebuilds the network for whatever services discovery finds.
 
 ## Verify
 
 ```bash
-.venv/bin/pytest -q tests/test_simulator.py tests/test_cpt_learn.py
+.venv/bin/pytest -q
 ```
 
 - Known upstream postgres crash → higher posterior mass on postgres than webapp after burn-in ticks.

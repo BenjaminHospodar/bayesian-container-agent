@@ -52,8 +52,9 @@ comp3106/
 
 ### A. Probabilistic Root-Cause Diagnosis (Bayesian Network)
 - **Graph Construction**: Dynamically build the BN DAG from discovered `selfheal.depends_on` edges (upstream faults propagate symptoms to downstream dependents; e.g., `postgres` or `redis` degradation causes `webapp` latency/5xx spikes).
-- **Hidden Root-Cause Nodes**: Per-service and host-level latent fault states:
-  - `healthy`, `crashed`, `memory_leak`, `cpu_starvation` (noisy-neighbor contention on the 2-core LXC), `bad_deploy` (application regression), `network_degradation` (latency/packet loss), `disk_full`, `stale_nfs` / `bad_config`.
+- **Hidden Root-Cause Nodes**: one latent cause node per managed service. States match the `faults/inject.py` labels in `faults/data/steps.csv`:
+  - `healthy`, `crash`, `hang` (paused), `cpu` (`cpu_spike`), `mem` (`memory_leak`), `cache` (`cache_full`), `net_delay`, `net_partition`, `config` (`bad_config`), `deploy` (`bad_deploy`), legit load `load` (`traffic_spike`) and `transcode` / `stream_direct` (`jellyfin_stream`), plus a broad `unknown` state so unseen faults still register.
+  - Host CPU contention (noisy neighbour on the 2-core LXC) shows up as `cpu`/`transcode` on the offending service, observed through host-sensitive latency and `lxc_cpu_cores` features. `disk_full` exists in the injector but has no training data yet.
 - **Observed Evidence Nodes**: Discretized or continuous likelihood features from:
   - **Metrics (Prometheus `/api/v1/query` & `docker stats`)**: container up/health status, CPU % of limit, memory % of limit + temporal slope (leak indicator), HTTP p50/p95/p99 latency, HTTP 5xx error ratio, Postgres active connections/rollbacks, Redis memory/hit ratio, root/faultdisk usage.
   - **Container Logs (`container.logs(since=...)`)**: statistical error-rate bursts, exception/timeout rates, connection-refused/OOM/disk-full signatures (avoid brittle exact-string-only matching so unseen faults still register anomalous log signatures).
@@ -70,8 +71,10 @@ comp3106/
   - `flush_cache` (`redis-cli FLUSHALL`): low cost (temporary cache-miss latency, zero downtime).
   - `throttle_low_priority` (`docker update --cpus 0.5 selfheal-jellyfin-1` and `unthrottle` once contention clears): low cost to high-priority services; protects `webapp`/`postgres`/`redis` when LXC CPU is saturated.
   - `restart_container` (`docker restart selfheal-<svc>-1`): medium-to-high cost depending on `selfheal.priority` and stateful dependencies (`postgres` > `webapp` > `jellyfin`).
-  - `rollback_deploy` (`WEBAPP_TAG=v1 docker compose up -d --no-deps webapp`): targeted fix for `bad_deploy` (where restarting `v2` repeatedly fails).
-  - `cleanup_disk` / `remount_or_update`: targeted administrative remediation for storage/update faults.
+  - `redeploy_known_good` (`docker compose up -d --no-deps <svc>` from the base compose file + `.env`, e.g. `WEBAPP_TAG=v1`): targeted fix for `bad_deploy` and `bad_config` (restarting keeps the bad image/env).
+  - `reconnect_network` (`docker network connect --alias <svc> …`): fix for `net_partition` (a restart does not reattach networks).
+  - `cleanup_disk`: storage remediation for `disk_full` (no training data yet; untested).
+  - `restart_container` unpauses a paused (`hang`) container first.
 
 ---
 

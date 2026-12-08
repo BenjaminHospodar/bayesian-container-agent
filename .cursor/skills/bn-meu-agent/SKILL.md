@@ -50,7 +50,7 @@ Discretize (include explicit `missing` bin — empty Prom cells are informative)
 Align column names with `faults/collect.py` / `faults/data/steps.csv` when present.
 
 ### 3. BN diagnosis
-- Hidden causes per managed service (+ host): `healthy`, `crashed`, `memory_leak`, `cpu_starvation`, `bad_deploy`, `network_degradation`, `disk_full`, `bad_config`, …
+- Hidden cause per managed service: `healthy`, `crash`, `hang`, `cpu`, `mem`, `cache`, `net_delay`, `net_partition`, `config`, `deploy`, legit `load` / `transcode` / `stream_direct`, plus `unknown` (see `agent/causes.py`)
 - Structure mirrors dependency DAG: upstream cause → downstream symptoms.
 - Maintain belief state across ticks (no single-spike knee-jerk).
 - Load CPTs from artifact produced by simulator/CPT learner.
@@ -69,7 +69,8 @@ Action set (names stable for experiments/logs):
 | `flush_cache` | Redis `cache_full` | low |
 | `throttle_low_priority` | jellyfin CPU starvation | low to high-pri |
 | `restart_container` | crash/hang/leak | med–high by priority |
-| `rollback_deploy` | `bad_deploy` (WEBAPP_TAG=v1) | targeted |
+| `redeploy_known_good` | `bad_deploy`, `bad_config` (base compose + .env) | targeted |
+| `reconnect_network` | `net_partition` | low |
 | `cleanup_disk` / remount | `disk_full` | admin |
 
 Prefer soft fixes when EU is close.

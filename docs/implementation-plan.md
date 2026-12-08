@@ -9,7 +9,8 @@
 5. Below is the detailed plan (skills, slices, checklists) — skim only what you need.
 
 **As of:** Mon Dec 7, 2026 (America/Toronto)  
-**Source of truth:** `AGENTS.md` (repo root). Proposal PDF: Project store `uploads/COMP 3106 - Project Proposal (2).pdf`.  
+**Source of truth:** `AGENTS.md` (repo root). Proposal: *COMP 3106 - Project Proposal* (shared Google Doc).  
+**Technical design + status:** [`docs/agent-build-plan.md`](agent-build-plan.md) (agent, simulator, baselines and experiments are built; see its Status section).  
 **Repo:** [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent).  
 **Skills:** `.cursor/skills/{bn-meu-agent,cascading-fault-simulator,lofo-baseline-experiments,live-docker-fault-hygiene}/SKILL.md`  
 **Coverage one-liner:** bad deploy = software update; stress = loadgen; contention = jellyfin throttle.
@@ -43,14 +44,14 @@ Priority order is critical path to a runnable demo, then rubric numbers for the 
 |---|---|---|---|---|---|
 | **0** | Land training data; confirm CSV schema | **Done (`cdc70e2`)** — Shamoun pushed; Ben/agent verify columns vs README §5 | — | `faults/data/steps.csv`, `episodes.csv`, `collect-report.txt` on main | **Done Dec 7** |
 | **1** | Scaffold packages + `EnvironmentBackend` protocol + discovery from Docker labels | **Ben** | — | Importable `agent/`, `simulator/`, stubs; `pytest` green for discovery | **Dec 7–8** |
-| **2** | Cascading-fault simulator + CPT learning (Laplace/Dirichlet) from sim + CSV | **Ben** (sim) / **Shamoun** (CPT fit on data) | Slice 1; live CSVs ready (`faults/data/`) | Thousands of offline episodes; fitted CPTs artifact | **Dec 8** |
+| **2** | CPT learning (Laplace/Dirichlet) from live `steps.csv` + offline accuracy/LOFO; simulator for policy eval (bootstraps real rows) | **Shamoun** (CPT fit) / **Ben** (sim) | Slice 1; live CSVs ready (`faults/data/`) | Fitted CPT artifact; thousands of offline policy episodes | **Dec 8** |
 | **3** | BN sequential inference + MEU planner + live observers/actuators | **Ben** | Slice 1–2 | Agent loop: evidence → posterior → \(a^*\) → act; JSONL audit log | **Dec 8–9** |
 | **4** | Three baselines + shared seeded experiment harness | **Shamoun** | Slice 1; thrash/restart policy from infra | Same seeds as `inject.py run` for fair compare | **Dec 9** |
 | **5** | LOFO + full metrics + sim-to-real plots | **Both** | Slices 2–4 | Tables/figures for report §results | **Dec 9–10** |
 | **6** | Live demo hardening + 8m script + report draft | **Both** | Slice 3–5 | Demo-ready LXC; PDF ≤10 pages | **Dec 10–11** |
 
 ### Parallelism note
-Live CSVs are on main — fit CPTs from `faults/data/steps.csv` in parallel with building the simulator; still generate synthetic episodes for volume/LOFO stress.
+Live CSVs are on main — fit CPTs from `faults/data/steps.csv` directly (not from the simulator, which would be circular). Build the simulator in parallel; it bootstraps real rows to evaluate MEU and baselines at scale.
 
 ---
 
@@ -63,16 +64,18 @@ Live CSVs are on main — fit CPTs from `faults/data/steps.csv` in parallel with
 - [ ] Never target prometheus/grafana/cadvisor/exporters/loadgen
 - [ ] `requirements.txt` + Python 3.12 `.venv` (host-side, outside compose)
 
-### Slice 2 — Simulator + CPTs (skill: `cascading-fault-simulator`)
-- [ ] Fast discrete-time cascade: upstream fault → downstream symptom delay/noise
-- [ ] Fault vocab aligned with `inject.py` catalog (`crash`, `hang`, `memory_leak`, `cpu_spike`, `cache_full`, `net_*`, `bad_config`, `bad_deploy`, `disk_full`, legit load, …)
-- [ ] CPT estimation with smoothing; export JSON for BN load
+### Slice 2 — CPTs + simulator (skill: `cascading-fault-simulator`; design: `agent-build-plan.md` §B–C, §G)
+- [ ] Fault vocab = data labels: `crash`, `hang`, `cpu_spike`, `memory_leak`, `cache_full`, `net_delay`, `net_partition`, `bad_config`, `bad_deploy`, legit `traffic_spike`, legit `jellyfin_stream` (transcode/direct). `disk_full`: no data collected
+- [ ] Discretize ~20–25 features (normal/high/very_high + `missing`); CPT estimation with smoothing from `steps.csv`; export JSON for BN load
+- [ ] Offline grouped-by-episode CV + LOFO (go/no-go on features)
+- [ ] Simulator bootstraps real `steps.csv` rows per (fault, phase); actions resolve via the cause→action table
 - [ ] Unit tests: known cascade yields higher posterior on upstream cause
 
 ### Slice 3 — BN + MEU live agent (skill: `bn-meu-agent`)
 - [ ] Evidence from Prometheus PromQL + Docker logs (discretize; treat missing as state)
-- [ ] Sequential \(P(C \mid E_{1:t})\) across ticks
-- [ ] MEU over `{noop, flush_cache, throttle_low_priority, restart_container, rollback_deploy, cleanup_disk}`
+- [ ] Live observer reuses `faults/collect.py` queries + `LOG_PATTERNS` so features match training columns
+- [ ] Sequential \(P(C \mid E_{1:t})\) via forward filter (persistence + action effects) so beliefs recover after a fix
+- [ ] MEU over `{noop, flush_cache, throttle_low_priority, restart_container, redeploy_known_good, reconnect_network, cleanup_disk}` (restart unpauses a paused container first; restart does **not** fix `bad_config`, `bad_deploy`, `net_partition`)
 - [ ] Actuators via Docker SDK / compose; keep agent **outside** `docker-compose.yml`
 - [ ] JSONL decision audit every tick
 
@@ -80,10 +83,11 @@ Live CSVs are on main — fit CPTs from `faults/data/steps.csv` in parallel with
 - [ ] Baseline 1: `RESTART_POLICY=unless-stopped`, no agent; restore `no` after
 - [ ] Baseline 2: static thresholds → restart alerting service
 - [ ] Baseline 3: uniform random valid action on anomaly
-- [ ] Shared seeded scenarios (`inject.py run --seed …`)
+- [ ] Shared seeded scenarios (`inject.py run --seed …`); add `--slo-recovery` so legit-load episodes count as recovered on webapp SLOs, not sidecar exit
+- [ ] LXC budget: ~96 live episodes (4 policies × 8 faults × 3 seeds) ≈ 3.5 h, overnight Dec 8→9
 
 ### Slice 5 — LOFO + metrics (skill: `lofo-baseline-experiments`)
-- [ ] Train on \(K-1\) fault types, test held-out; accuracy + confusion matrix
+- [ ] Train on \(K-1\) fault types, test held-out; score localization, remediation success, anomaly detection (plain accuracy on an unseen label is 0 by construction) + confusion row
 - [ ] Report mean±std: MTTR, RCA accuracy, unnecessary actions/incident, downtime
 - [ ] Sim-trained vs live-eval transfer table
 - [ ] Incident timeline plots (metrics + beliefs + actions)
@@ -99,7 +103,8 @@ Live CSVs are on main — fit CPTs from `faults/data/steps.csv` in parallel with
 
 | Risk | Mitigation |
 |---|---|
-| Training data late | Build sim + BN on synthetic first; refit CPTs when CSVs land |
+| Live features differ from training features | Live observer imports `faults/collect.py` queries/patterns; parity test |
+| Overconfident posteriors (correlated features) | Likelihood tempering + forward filter; tune on held-out episodes |
 | Demo day LXC dirty | Hygiene skill + `inject.py reset`; never leave `RESTART_POLICY=unless-stopped` or `WEBAPP_TAG=v2` |
 | Scope creep (extra services/models) | Stick to AGENTS.md action/fault set; no new ML frameworks |
 | Path confusion (`final-project/infra` vs this repo root) | This repo **is** the infra root; new packages are siblings of `faults/`, not nested under a second `infra/` |

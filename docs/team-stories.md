@@ -2,7 +2,7 @@
 
 **As of:** Mon Dec 7, 2026 (America/Toronto)  
 Demo **Dec 7–11**; report **Dec 11**.  
-Detail plan: [`docs/implementation-plan.md`](implementation-plan.md).
+Detail plan: [`docs/implementation-plan.md`](implementation-plan.md). Technical design + status: [`docs/agent-build-plan.md`](agent-build-plan.md).
 
 ---
 
