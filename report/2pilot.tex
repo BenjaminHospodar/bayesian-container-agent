@@ -1,4 +1,4 @@
-\section{Testbed and Observability}
+\section{Dataset and Task Environment}
 \label{sec:testbed}
 
 \subsection{Managed stack}
@@ -7,7 +7,10 @@
 The Compose project \texttt{selfheal} (deployed at \texttt{/opt/selfheal} on the
 LXC) separates \emph{managed} services the agent may remediate from
 \emph{protected} observability and traffic services it must never restart,
-throttle, or kill.
+throttle, or kill. This live Docker environment is the primary task setting;
+synthetic episodes from the cascading-fault simulator and labeled
+fault-injection CSVs form the datasets used to learn and validate BN
+parameters.
 
 \begin{table}[t]
 \centering

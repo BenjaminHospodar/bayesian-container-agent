@@ -5,7 +5,7 @@
 \def\1{\bm{1}}
 
 \usepackage{hyperref}
-\hypersetup{pdftitle={Bayesian Self-Healing for Container Microservices},
+\hypersetup{pdftitle={Agentic Self-Healing for Multi-Container Stacks via Bayesian Networks and Utility Optimization},
   pdfauthor={Benjamin Hospodar, Shamoun Yousuf}}
 \usepackage{url}
 \usepackage{graphicx}
@@ -35,21 +35,33 @@
 
 \newcommand{\method}{\textsc{SelfHeal}\xspace}
 
-\title{Bayesian Self-Healing for Container Microservices:\\
-Diagnosis with Bayesian Networks and Remediation via Maximum Expected Utility}
+\title{Agentic Self-Healing for Multi-Container Stacks\\
+via Bayesian Networks and Utility Optimization}
 
 \author{%
-\authorname{Benjamin Hospodar}{1}\authorsep
-\authorname{Shamoun Yousuf}{1}}
-\affiliations{\textsuperscript{1}School of Computer Science, Carleton University\\
-  COMP~3106 (Introduction to Artificial Intelligence), Fall~2026}
+\authorname{Benjamin Hospodar (101268107)}{1}\authorsep
+\authorname{Shamoun Yousuf (101257000)}{1}}
+\affiliations{\textsuperscript{1}Carleton University, School of Computer Science\\
+  COMP~3106 (Introduction to Artificial Intelligence), Fall~2026 (F26)}
 \links{\weblink{Code}{https://github.com/BenjaminHospodar/bayesian-container-agent}}
+\reportdate{December 2026}
 \titlenote{Course project report draft. Live demo window: Dec~7--11,~2026.
   Final report and implementation due Dec~11,~2026.}
 
+% Carleton mark has a solid black background; place it on a matching black strip.
+\newcommand{\carletonlogostrip}{%
+  \noindent
+  \colorbox{black}{%
+    \makebox[\dimexpr\textwidth-2\fboxsep\relax][c]{%
+      \includegraphics[height=1.15cm]{figures/carleton-logo.png}%
+    }%
+  }\par
+  \vspace{10pt}%
+}
 
 \begin{document}
 
+\carletonlogostrip
 \maketitle
 
 \begin{abstract}
@@ -67,15 +79,19 @@ disruptive restarts or rollbacks unless justified. Conditional probability
 tables are learned with Laplace/Dirichlet smoothing from a Python cascading-fault
 simulator and labeled fault-injection traces. This draft describes the
 architecture, methods, and planned evaluation (leave-one-fault-type-out
-cross-validation and three baselines). Quantitative results are not claimed
-here; they will be filled after seeded experiments complete.
+cross-validation and three baselines). Quantitative and qualitative results are
+left as stubs until seeded experiments complete; no numbers are fabricated here.
 \end{abstract}
 
+% Rubric-aligned report structure (COMP 3106 Project Report /52):
+% Background & Objectives; Prior Work; Methods; Dataset/Environment;
+% Validation; Quantitative Results; Qualitative Results;
+% Limitations & Future Work; Conclusions; Novelty; References.
 \input{1intro}
-\input{2pilot}
-\input{3methods}
-\input{4experiments}
 \input{5related}
+\input{3methods}
+\input{2pilot}
+\input{4experiments}
 \input{6discussion}
 
 {

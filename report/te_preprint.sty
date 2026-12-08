@@ -56,11 +56,13 @@
 \newcommand{\links}[1]{\gdef\tp@links{#1}}
 \newcommand{\logos}[2]{\gdef\tp@logoleft{#1}\gdef\tp@logoright{#2}}
 \newcommand{\titlenote}[1]{\gdef\tp@titlenote{#1}}
+\newcommand{\reportdate}[1]{\gdef\tp@reportdate{#1}}
 \gdef\tp@affiliations{}
 \gdef\tp@links{}
 \gdef\tp@logoleft{}
 \gdef\tp@logoright{}
 \gdef\tp@titlenote{}
+\gdef\tp@reportdate{}
 \newcommand{\weblink}[2]{{\color{tpink}#1:} & \url{#2}}
 \newcommand{\logo}[2]{\raisebox{-.5\height}{\includegraphics[height=#1]{#2}}}
 \newsavebox{\tp@logoleftbox}
@@ -82,6 +84,8 @@
     {\fontsize{11}{15}\selectfont\@author\par}
     \vskip 7pt
     {\small\color{tpmuted}\tp@affiliations\par}%
+    \ifx\tp@reportdate\@empty\else\vskip 5pt
+      {\small\color{tpmuted}\tp@reportdate\par}\fi
     \ifx\tp@links\@empty\else\vskip 6pt{\small\renewcommand{\arraystretch}{1.05}%
       \begin{tabular}{@{}l@{\enspace}l@{}}\tp@links\end{tabular}\par}\fi
     \vskip 10pt

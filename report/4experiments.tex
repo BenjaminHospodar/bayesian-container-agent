@@ -1,45 +1,67 @@
-\section{Experiments}
-\label{sec:experiments}
+\section{Validation}
+\label{sec:validation}
 
 \paragraph{Status.}
-This section documents the \emph{planned} evaluation protocol aligned with the
-course rubric. We do \textbf{not} invent numerical results in this draft.
-Tables and figures will be populated from seeded JSON/CSV run artifacts once
-LOFO and baseline benchmarks complete.
+This section documents the evaluation protocol aligned with the course rubric.
+We do \textbf{not} invent numerical results in this draft. Tables and figures
+will be populated from seeded JSON/CSV run artifacts once LOFO and baseline
+benchmarks complete.
 
-\subsection{Protocol}
-\label{sec:protocol}
+\subsection{Leave-One-Fault-Type-Out (LOFO)}
+\label{sec:lofo}
 
-\paragraph{Leave-One-Fault-Type-Out (LOFO).}
 Train BN parameters on \(K-1\) fault types, test diagnosis on the held-out type,
 repeat for all \(K\) types. Report per-fault accuracy and confusion matrices on
 simulator traces with ground truth first, then on collected live traces where
-available.
+available. Dirichlet / Laplace smoothing is required so held-out fault types
+with unseen symptom combinations do not yield undefined posteriors.
 
-\paragraph{Three baselines (same seeded scenarios).}
+\subsection{Baselines (same seeded scenarios)}
+\label{sec:baselines}
+
 \begin{enumerate}[noitemsep,topsep=2pt,leftmargin=8mm]
-\item \texttt{docker\_restart}: native
-  \texttt{RESTART\_POLICY=unless-stopped}, no external agent (then restore
-  \texttt{RESTART\_POLICY=no}).
+\item \texttt{docker\_restart}: native Docker \texttt{unless-stopped}
+  restart policy with no external agent; restore policy \texttt{no}
+  afterward.
 \item \texttt{threshold\_rules}: deterministic restarts when health fails,
   5xx exceeds a fixed rate, or memory exceeds a fixed threshold.
 \item \texttt{random\_policy}: uniform random valid action when an anomaly is
   detected.
 \end{enumerate}
 
-\paragraph{Sim-to-real.}
+\subsection{Sim-to-real transfer}
+\label{sec:sim2real}
+
 Compare BN+MEU trained in the simulator when evaluated in-sim versus on the live
 Docker stack, covering single faults, noisy-neighbor contention, bad-deploy
 rollback, newly labelled container onboarding, and compound faults.
 
-\paragraph{Metrics (mean \(\pm\) std across seeds).}
-Mean time to recovery (MTTR); root-cause identification accuracy (with confusion
-matrix); unnecessary actions per incident; total service downtime; plus p95/p99
-latency and 5xx ratio over the incident window. Qualitative artifacts: belief /
-utility incident timelines from the JSONL decision log.
+\subsection{Metrics}
+\label{sec:metrics}
 
-\subsection{Placeholder results}
-\label{sec:placeholder}
+Report mean \(\pm\) standard deviation across explicit random seeds:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=5mm]
+\item Mean time to recovery (MTTR).
+\item Root-cause identification accuracy (with confusion matrix).
+\item Unnecessary actions per incident.
+\item Total service downtime; plus p95/p99 latency and 5xx ratio over the
+  incident window.
+\end{itemize}
+Qualitative artifacts (belief / utility incident timelines) are specified in
+\cref{sec:qualitative}.
+
+Demo readiness (13 minutes: 8\,min demo + 5\,min Q\&A) targets: (1)~upstream
+DB/Redis fault vs.\ downstream webapp symptom isolation; (2)~Jellyfin CPU
+starvation throttled without restarting webapp; (3)~bad deploy rolled back where
+restart policy fails; (4)~live onboarding of a new
+\texttt{selfheal.managed=true} container.
+
+\section{Quantitative Results}
+\label{sec:quantitative}
+
+\textbf{TODO (pending seeded experiments).} No fabricated metrics.
+\cref{tab:results-placeholder} will hold mean \(\pm\) std across seeds for
+BN+MEU versus the three baselines once \texttt{experiments/} runs finish.
 
 \begin{table}[t]
 \centering
@@ -59,8 +81,27 @@ BN+MEU (\method) & --- & --- & --- & --- \\
 \end{tabular}
 \end{table}
 
-Demo readiness (13 minutes: 8\,min demo + 5\,min Q\&A) targets: (1)~upstream
-DB/Redis fault vs.\ downstream webapp symptom isolation; (2)~Jellyfin CPU
-starvation throttled without restarting webapp; (3)~bad deploy rolled back where
-restart policy fails; (4)~live onboarding of a new
-\texttt{selfheal.managed=true} container.
+Additional quantitative stubs to fill later:
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=5mm]
+\item LOFO per-fault accuracy table and confusion matrices.
+\item Sim-to-real MTTR / accuracy delta table.
+\item Latency and 5xx SLO traces over incident windows.
+\end{itemize}
+
+\section{Qualitative Results}
+\label{sec:qualitative}
+
+\textbf{TODO (pending run artifacts).} Planned qualitative indicators (no
+invented plots in this draft):
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=5mm]
+\item Incident timeline plots pairing metric recovery with BN belief
+  trajectories and action markers.
+\item Per-tick decision audit excerpts: observed \(E_t\), top posteriors
+  \(P(C \mid E_{1:t})\), expected utilities \(\mathbb{E}[U(a)]\), chosen
+  \(a^{*}\), and rationale.
+\item Case studies for demo scenarios (upstream DB vs.\ downstream symptom;
+  Jellyfin throttle; bad-deploy rollback; new-container onboarding).
+\end{itemize}
+Structured JSONL decision logs (timestamp, evidence, posteriors, expected
+utilities, chosen action, ground-truth fault) are the intended source for
+these figures.

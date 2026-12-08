@@ -1,7 +1,23 @@
 \section{Methods}
 \label{sec:method}
 
-\subsection{Bayesian Network diagnosis}
+The methods are chosen to match the objectives in \cref{sec:objectives}:
+probabilistic root-cause diagnosis under cascading symptoms, and
+decision-theoretic remediation that trades recovery value against disruption.
+
+\subsection{Method appropriateness}
+\label{sec:methods-appropriate}
+
+Cascading microservice faults are a natural fit for Bayesian Networks: the
+dependency DAG encodes how upstream faults generate downstream evidence, and
+sequential updating avoids mistaking transient spikes for root causes.
+MEU is appropriate for remediation because candidate actions differ sharply in
+disruption (noop and cache flush vs.\ restarting Postgres vs.\ rolling back a
+bad deploy); a threshold restart script cannot express that trade-off. Running
+the agent outside Compose is an architectural necessity so actuators never kill
+the controller---itself part of making the AI methods operable on a live stack.
+
+\subsection{Method complexity: Bayesian Network diagnosis}
 \label{sec:bn}
 
 \paragraph{Structure.}
@@ -37,7 +53,7 @@ fault-injection CSVs with Laplace / Dirichlet smoothing so zero-count symptom
 combinations in leave-one-fault-type-out (LOFO) folds do not collapse to
 \(\mathrm{NaN}\) or zero posteriors.
 
-\subsection{Maximum Expected Utility remediation}
+\subsection{Method complexity: Maximum Expected Utility remediation}
 \label{sec:meu}
 
 At each decision step the planner evaluates actions
