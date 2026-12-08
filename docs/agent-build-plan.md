@@ -41,6 +41,21 @@ Root causes and fixes, made after the run and not yet tested live:
 
 With the fixes, simulator MTTR is 18.7 s (realistic lag). LOFO is measured over 5-min episodes.
 
+**Second live pass, same seeds 501–511, after the fixes (`experiments/results/live_second/`):**
+
+| | Pass 1 | Pass 2 |
+|---|---|---|
+| Real faults recovered | 6 / 9 | **9 / 9** |
+| Mean MTTR (recovered) | 10.0 s | 12.8 s |
+| Total downtime | 331 s | **124 s** |
+| Unnecessary actions | 9 | **1** |
+| Actions during healthy warm-up | 4 | 1 |
+
+Notes on pass 2:
+- bad_config and bad_deploy were fixed by `redeploy_known_good` in 7.2 s and 10.4 s.
+- net_delay took 47.4 s: a redeploy first, judged failed, then a restart.
+- The traffic spike was correctly diagnosed as `webapp:load` and left alone. It counts as not recovered only because the load itself breaks the 0.5 s latency SLO.
+
 ---
 
 ## A. Cause vocabulary and correct actions
