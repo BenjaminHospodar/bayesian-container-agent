@@ -1,0 +1,12 @@
+held_out,config,cpu,crash,hang,healthy,mem,multi,net_delay,transcode,unknown
+bad_config,0,0,0,0,0,0,142,0,0,0
+bad_deploy,109,0,0,0,0,0,20,0,0,0
+cache_full,0,0,0,0,0,0,100,0,0,0
+cpu_spike,0,0,0,0,0,82,36,0,64,0
+crash,0,0,0,0,0,18,60,0,0,24
+hang,0,0,0,0,0,0,125,41,0,0
+jellyfin_stream,0,22,0,0,25,0,24,0,0,46
+memory_leak,0,0,14,0,2,0,92,0,3,3
+net_delay,0,12,0,30,0,0,35,0,0,0
+net_partition,0,0,0,0,0,0,137,0,0,0
+traffic_spike,0,0,0,0,0,0,157,0,0,0

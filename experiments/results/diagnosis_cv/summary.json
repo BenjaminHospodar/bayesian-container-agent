@@ -1,0 +1,126 @@
+{
+  "folds": 5,
+  "seed": 0,
+  "temper": 3.0,
+  "fault_rows": 2016,
+  "accuracy_pct": {
+    "static_exact": [
+      86.6,
+      6.3
+    ],
+    "filtered_exact": [
+      90.6,
+      2.8
+    ],
+    "static_service": [
+      90.3,
+      5.4
+    ],
+    "filtered_service": [
+      92.6,
+      2.1
+    ]
+  },
+  "single_fault_filtered_exact_pct": 93.7,
+  "healthy_rows_called_healthy_pct": 99.6,
+  "per_fault_filtered_exact_pct": {
+    "cache": 94.0,
+    "config": 97.9,
+    "cpu": 96.7,
+    "crash": 94.1,
+    "deploy": 100.0,
+    "hang": 94.6,
+    "load": 96.8,
+    "mem": 88.6,
+    "net_delay": 53.2,
+    "net_partition": 95.6,
+    "stream_direct": 100.0,
+    "transcode": 100.0
+  },
+  "per_fault_filtered_service_pct": {
+    "cache": 94.0,
+    "config": 97.9,
+    "cpu": 96.7,
+    "crash": 94.1,
+    "deploy": 100.0,
+    "hang": 94.6,
+    "load": 96.8,
+    "mem": 96.5,
+    "net_delay": 67.5,
+    "net_partition": 95.6,
+    "stream_direct": 100.0,
+    "transcode": 100.0
+  },
+  "top_confusions": [
+    [
+      [
+        "redis:hang+webapp:config",
+        "redis:hang"
+      ],
+      17
+    ],
+    [
+      [
+        "redis:net_delay",
+        "redis:hang+webapp:cpu"
+      ],
+      13
+    ],
+    [
+      [
+        "redis:net_delay",
+        "postgres:cpu"
+      ],
+      12
+    ],
+    [
+      [
+        "postgres:net_delay",
+        "postgres:hang"
+      ],
+      9
+    ],
+    [
+      [
+        "postgres:net_delay+webapp:load",
+        "postgres:net_delay"
+      ],
+      7
+    ],
+    [
+      [
+        "redis:net_delay+webapp:crash",
+        "webapp:crash"
+      ],
+      6
+    ],
+    [
+      [
+        "postgres:net_partition",
+        "postgres:net_partition+webapp:deploy"
+      ],
+      6
+    ],
+    [
+      [
+        "healthy",
+        "postgres:net_partition+webapp:cpu"
+      ],
+      6
+    ],
+    [
+      [
+        "postgres:net_delay+webapp:load",
+        "postgres:net_partition+webapp:load"
+      ],
+      6
+    ],
+    [
+      [
+        "postgres:hang+webapp:deploy",
+        "postgres:hang"
+      ],
+      6
+    ]
+  ]
+}

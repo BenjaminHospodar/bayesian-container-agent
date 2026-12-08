@@ -1,0 +1,15 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "temper": 3.0,
+  "phases": [
+    "pre",
+    "onset",
+    "fault"
+  ]
+}
