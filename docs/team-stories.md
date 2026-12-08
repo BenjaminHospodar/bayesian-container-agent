@@ -1,63 +1,52 @@
-# COMP 3106 — Stories by person
+# COMP 3106 — Who does what
 
 **As of:** Mon Dec 7, 2026 (America/Toronto)  
-**Shared SoT:** [/cursor/stores/self/docs/implementation-plan.md](/cursor/stores/self/docs/implementation-plan.md), repo `AGENTS.md`, skills under `.cursor/skills/`.
-
-Demo window **Dec 7–11**; report **Dec 11**.
-
----
-
-## Ben — BN + MEU agent stack
-
-**Goal:** Runnable live agent that discovers the label DAG, updates posteriors, picks MEU actions, and remediates on the LXC.
-
-| Story | Outcome | Depends on | Target |
-|---|---|---|---|
-| **B1 — Scaffold** | Create `agent/`, `simulator/`, `baselines/`, `experiments/`, `tests/`; shared `EnvironmentBackend` (`observe` / `step` / `topology`); `discovery.py` from `selfheal.*` labels; host `.venv` + `requirements.txt` | — | Dec 7–8 |
-| **B2 — Cascading simulator** | Discrete-time cascade aligned with `faults/inject.py` vocab; generate thousands of labeled episodes | B1 | Dec 8 |
-| **B3 — BN + MEU live loop** | Evidence: latency, error rate, docker stats / cAdvisor CPU-mem (via PromQL + logs); sequential \(P(C\mid E_{1:t})\); MEU over noop / flush / throttle / restart / rollback / cleanup; actuators via Docker SDK; JSONL audit every tick. Host contention → observe CPU/mem; jellyfin throttle is the action. | B1–B2 + Shamoun CPT artifact (or interim smoothed priors) | Dec 8–9 |
-| **B4 — Live demo hardening** | Upstream isolation; jellyfin throttle (host contention); `bad_deploy` rollback (covers software-update regressions—no separate update platform); new-container onboard; 8m demo script with Shamoun | B3 + S3–S4 | Dec 10–11 |
-
-**Skills:** `bn-meu-agent`, `cascading-fault-simulator`, `live-docker-fault-hygiene`
-
-**Does not own:** baseline scripts, LOFO tables, CPT CSV fit (Shamoun), report metrics sections (shared polish).
+Demo **Dec 7–11**; report **Dec 11**.  
+Detail plan: [`docs/implementation-plan.md`](implementation-plan.md).
 
 ---
 
-## Shamoun — CPTs, baselines, LOFO
+## What we already have
 
-**Goal:** Learned CPTs from collected + sim data; three required baselines; LOFO + mean±SD metrics for the report.
+- Docker stack is up (services, labels, Prometheus/Grafana).
+- Labeled CSV episodes in `faults/data/` (`steps.csv`, `episodes.csv`).
+- Fault inject + collect scripts work (`faults/inject.py`, `faults/collect.py`).
 
-| Story | Outcome | Depends on | Target |
-|---|---|---|---|
-| **S1 — CPT learning** | Fit Laplace/Dirichlet CPTs from `faults/data/steps.csv` + `episodes.csv` (and Ben’s sim dumps); export JSON artifact the BN loads | CSVs on main (`cdc70e2`); Ben’s BN schema stub helpful | Dec 8 |
-| **S2 — Three baselines** | `baselines/docker_restart.py` (`RESTART_POLICY=unless-stopped`), `threshold_rules.py`, `random_policy.py` + shared seeded runner matching `inject.py run` | B1 scaffold paths | Dec 9 |
-| **S3 — LOFO + metrics** | Leave-one-fault-type-out accuracy + confusion matrices; MTTR, RCA accuracy, unnecessary actions, downtime (mean±SD); sim-vs-live plots. Eval includes compound/cascade cases already in `faults/`. Use `loadgen` + `faults` traffic (`traffic_spike` / legit load) as stress load for training/eval. | B3 agent + S1–S2 | Dec 9–10 |
-| **S4 — Report numbers + demo support** | Figures/tables for ≤10p report; help Ben with demo Q&A traces | S3 | Dec 10–11 |
+## What we’re building next
 
-**Skills:** `lofo-baseline-experiments` (plus read AGENTS validation section)
+The agent from the proposal: watch metrics/logs, figure out which fault is happening, pick a fix (restart, throttle, rollback, etc.), and apply it.
 
-**Does not own:** live Docker actuators, MEU planner, simulator engine (Ben).
+One-line coverage: **bad deploy = software update case; stress = loadgen; contention = jellyfin throttle.**
 
 ---
 
-## Handoffs
+## Ben — agent + simulator
 
-1. **Ben → Shamoun:** package layout + BN CPT JSON schema; sim episode dump format.  
-2. **Shamoun → Ben:** fitted CPT JSON so live BN is not cold-start.  
-3. **Both:** LOFO/metrics use the same seeds and fault catalog; demo uses Shamoun’s figures + Ben’s live agent.
+Build the live agent and a simple fault simulator.
 
-## Already done (neither story)
+1. Scaffold `agent/`, `simulator/`, shared observe/act interface.
+2. Simple cascading-fault simulator (same fault names as inject).
+3. Live loop: read metrics/logs → update beliefs about the cause → pick the best fix → act; log each tick.
+4. Demo polish with Shamoun (rollback, throttle, short script).
 
-Testbed, deploy runner, fault inject/collect, training CSVs on main, Cursor skills + implementation plan.
+## Shamoun — learn from data + score results
 
-## Proposal coverage (folded in, not new stories)
+Learn probabilities from the CSVs, write the three baselines, and score everything for the report.
 
-| Proposal topic | Where it lands |
-|---|---|
-| Software updates | **B4** — `bad_deploy` + rollback only |
-| Stress / high traffic | **S3** — `loadgen` + `traffic_spike` / legit load |
-| Host contention | **B3/B4** — docker stats / cAdvisor; jellyfin throttle |
-| Observation signals | **B3** — latency, error rate, docker stats (not PromQL+logs alone) |
-| Multi-fault / cascade | **S3** — compound cases already in `faults/` |
-| Out of scope | No stale NFS or extra fault platforms |
+1. Fit conditional probabilities (CPTs) from `faults/data/` (+ Ben’s sim dumps); export JSON the agent loads.
+2. Three baselines: Docker restart policy, threshold rules, random policy.
+3. Leave-one-fault-type-out (LOFO) scoring + confusion matrices; MTTR and related means±SD.
+4. Figures/tables for the report; help with demo Q&A.
+
+---
+
+## Tiny checklist
+
+1. Ben: scaffold packages.  
+2. Ben: simulator; Shamoun: fit probabilities from CSV (in parallel).  
+3. Ben: live detect → diagnose → fix loop.  
+4. Shamoun: baselines.  
+5. Both: scoring + figures.  
+6. Both: demo + report.
+
+**Handoff:** Ben gives Shamoun the JSON schema / sim dump format; Shamoun gives Ben the fitted probabilities so the live agent isn’t cold-start.

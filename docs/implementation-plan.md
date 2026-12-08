@@ -1,15 +1,18 @@
 # COMP 3106 — Remaining Implementation Plan
 
+## Start here
+
+1. Stack + labeled CSVs are done — next is the fault-detecting agent.
+2. Read the short who-does-what: [`docs/team-stories.md`](team-stories.md).
+3. **Ben** builds the agent + simple simulator; **Shamoun** learns probabilities from CSV + baselines + scoring.
+4. Demo **Dec 7–11**; report **Dec 11**.
+5. Below is the detailed plan (skills, slices, checklists) — skim only what you need.
+
 **As of:** Mon Dec 7, 2026 (America/Toronto)  
-**Urgency:** Live demo window is **Dec 7–11**; implementation + report due **Dec 11**. Infra/testbed is done; **all AI + evaluation packages are still missing**. Training CSVs **already on `main`** (`faults/data/{steps,episodes}.csv` + `collect-report.txt`, commit `cdc70e2`) — CPT learning can start immediately.
-
 **Source of truth:** `AGENTS.md` (repo root). Proposal PDF: Project store `uploads/COMP 3106 - Project Proposal (2).pdf`.  
-**Team stories (by person):** [`docs/team-stories.md`](team-stories.md).  
-**Repo:** [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (infra currently at repo root; create `agent/`, `simulator/`, `baselines/`, `experiments/`, `tests/` as siblings).
-
-**Skills to drive implementation:** `.cursor/skills/{bn-meu-agent,cascading-fault-simulator,lofo-baseline-experiments,live-docker-fault-hygiene}/SKILL.md`
-
-**Coverage:** Proposal gaps are folded into existing Ben/Shamoun stories (not new workstreams): software updates → `bad_deploy`+rollback; stress → `loadgen`/`traffic_spike`; host contention → docker stats/cAdvisor + jellyfin throttle; observations → latency/error rate/docker stats; multi-fault → compound cases already in `faults/`. See [`docs/team-stories.md`](team-stories.md) coverage table.
+**Repo:** [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent).  
+**Skills:** `.cursor/skills/{bn-meu-agent,cascading-fault-simulator,lofo-baseline-experiments,live-docker-fault-hygiene}/SKILL.md`  
+**Coverage one-liner:** bad deploy = software update; stress = loadgen; contention = jellyfin throttle.
 
 ---
 
