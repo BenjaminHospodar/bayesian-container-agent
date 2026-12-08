@@ -5,7 +5,7 @@ then test on the single-fault F episodes. Plain accuracy on F is 0 by constructi
 has no state for it), so we score what still matters:
   localization  — top hypothesis blames exactly the right service
   anomaly       — P(all healthy) < 0.5 (it noticed something is wrong)
-  remediation   — in the simulator, the agent's actions recover the service (for legit load:
+  remediation   — in the simulator, within 5 min, the agent's actions recover the service (for legit load:
                   it does NOT disrupt the users with a restart/redeploy)
   mapped_to     — which known cause it was mistaken for (a confusion row)
 
@@ -49,7 +49,9 @@ def run(temper=DEFAULTS["temper"], seed=0, types=FAULT_TYPES):
         # remediation in the simulator with the LOFO model
         sim = SimBackend(Pools(test), fallback=full, seed=seed)
         scen = test[test["phase"] == "fault"].groupby("episode")["hyp"].first()
-        sims = [run_episode("bn_meu", sim, ep, h, bn=bn, seed=seed) for ep, h in scen.items()]
+        # 5 min: a never-seen fault needs several tries, and each outcome takes the 30 s
+        # evidence window (+1 tick) to judge, so 3 min turns remediation into a race with the cap
+        sims = [run_episode("bn_meu", sim, ep, h, bn=bn, seed=seed, max_ticks=60) for ep, h in scen.items()]
         sims = pd.DataFrame(sims)
         if F in LEGIT:
             remed = 100 * (sims["disrupted_legit"] == 0).mean()

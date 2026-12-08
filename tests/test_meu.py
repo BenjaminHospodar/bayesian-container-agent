@@ -41,7 +41,8 @@ def test_cooldown_blocks_repeating_an_action_on_the_same_target(bn):
     ch = pl.decide(bn, b, bn.topology, 10)
     pl.record(ch.action, ch.target, 10)
     assert pl.decide(bn, b, bn.topology, 11).action == "noop"
-    assert pl.decide(bn, b, bn.topology, 10 + pl.target_cooldown).action == "restart_container"
+    assert pl.decide(bn, b, bn.topology, 10 + pl.target_cooldown).action == "noop"
+    assert pl.decide(bn, b, bn.topology, 11 + pl.target_cooldown).action == "restart_container"
 
 
 def test_never_throttles_or_restarts_observability(bn):
@@ -59,7 +60,7 @@ def test_failed_action_is_discounted_so_the_next_best_fix_gets_tried(bn):
     first = pl.decide(bn, b, bn.topology, 0)
     assert (first.action, first.target) == ("restart_container", "redis")
     pl.record(first.action, first.target, 0)
-    t = pl.target_cooldown
+    t = pl.target_cooldown + 1
     assert pl.observe_outcomes(bn, b, t)            # still faulty -> logged as a failure
     second = pl.decide(bn, b, bn.topology, t)
     assert second.action not in ("noop", "restart_container"), second.rationale

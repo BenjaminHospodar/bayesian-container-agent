@@ -72,7 +72,7 @@ class SimEpisode:
     hyp: frozenset
     warmup: int = 6
     max_ticks: int = 36             # ticks after injection (36 × 5 s = 3 min)
-    lag_ticks: int = 2
+    lag_ticks: int = 6             # = 30 s trailing window / 5 s tick (seen live)
     comps: dict[str, Comp] = field(default_factory=dict)
 
 

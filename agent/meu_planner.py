@@ -37,12 +37,20 @@ class Choice:
 
 
 class MEUPlanner:
-    def __init__(self, target_cooldown: int = 6, global_cooldown: int = 2,
-                 throttle_cpus: float = 0.5, mitigated_factor: float = 0.2, fail_discount: float = 0.3):
-        # target_cooldown ≈ trailing window / tick: evidence lags a fix by ~30 s.
+    def __init__(self, target_cooldown: int = 6, global_cooldown: int = 6,
+                 throttle_cpus: float = 0.5, mitigated_factor: float = 0.2, fail_discount: float = 0.3,
+                 failure_memory: int = 60):
+        # Evidence is a 30 s trailing window (6 ticks), so for ~6 ticks after ANY action the
+        # symptoms still look broken. Acting again inside that window (on any service) chases
+        # stale evidence: the first live run restarted the webapp 10 s after fixing a redis crash.
+        # Outcomes are judged one tick after the window has fully refreshed.
         self.target_cooldown, self.global_cooldown = target_cooldown, global_cooldown
         self.throttle_cpus, self.mitigated_factor = throttle_cpus, mitigated_factor
         self.fail_discount = fail_discount
+        # Failure evidence expires (60 ticks = 5 min, long enough to try ~4 fixes in turn): otherwise a misjudged outcome keeps the
+        # right fix discounted for good if the service never reads fully healthy again (seen live).
+        self.failure_memory = failure_memory
+        self.failed_at: dict[str, int] = {}             # service -> tick of its latest failure
         self.failed: dict[tuple[str, str], int] = {}   # (action, target) -> failures this incident
         self.refuted: dict[tuple[str, str], float] = {}  # (service, state) -> P(observed failures | state)
         self.pending: list[tuple[str, str, int]] = []  # actions awaiting their outcome
@@ -54,6 +62,7 @@ class MEUPlanner:
         self.last_action_tick.clear()
         self.throttled.clear()
         self.failed.clear()
+        self.failed_at.clear()
         self.refuted.clear()
         self.pending.clear()
         self.last_any = -10**9
@@ -63,19 +72,22 @@ class MEUPlanner:
         marg = bn.marginals(b)
         notes, keep = [], []
         for a, s, t in self.pending:
-            if tick - t < self.target_cooldown:
+            if tick - t <= self.target_cooldown:
                 keep.append((a, s, t))
                 continue
             if marg.get(s, {}).get("healthy", 1.0) < 0.5:
                 self.failed[(a, s)] = self.failed.get((a, s), 0) + 1
+                self.failed_at[s] = tick
                 for c in bn.svc_states.get(s, []):
                     r = RESOLVE.get(a, {}).get(c, 0.0)
                     if r:
                         self.refuted[(s, c)] = max(0.02, self.refuted.get((s, c), 1.0) * (1 - r))
                 notes.append(f"{a}:{s} did not resolve it (failure #{self.failed[(a, s)]})")
         self.pending = keep
-        for s, m in marg.items():                      # incident over: forget failures on s
-            if m.get("healthy", 0) > 0.8 and not any(p[1] == s for p in self.pending):
+        for s, m in marg.items():   # incident over, or failures too old: forget them for s
+            stale = tick - self.failed_at.get(s, tick) > self.failure_memory
+            if (m.get("healthy", 0) > 0.8 or stale) and not any(p[1] == s for p in self.pending):
+                self.failed_at.pop(s, None)
                 for k in [k for k in self.failed if k[1] == s]:
                     del self.failed[k]
                 for k in [k for k in self.refuted if k[0] == s]:
@@ -170,11 +182,13 @@ class MEUPlanner:
     def allowed(self, action: str, target: str | None, tick: int) -> bool:
         if action == "noop":
             return True
-        if tick - self.last_any < self.global_cooldown:
+        # strictly longer than the evidence window: an action is never repeated before its
+        # outcome has been judged (observe_outcomes judges at target_cooldown + 1 ticks)
+        if tick - self.last_any <= self.global_cooldown:
             return False
         if action == "unthrottle":
-            return tick - self.throttled.get(target, tick) >= self.target_cooldown
-        return tick - self.last_action_tick.get(target, -10**9) >= self.target_cooldown
+            return tick - self.throttled.get(target, tick) > self.target_cooldown
+        return tick - self.last_action_tick.get(target, -10**9) > self.target_cooldown
 
     def decide(self, bn, b: np.ndarray, topo: Topology, tick: int) -> Choice:
         rows = self.evaluate(bn, b, topo)
