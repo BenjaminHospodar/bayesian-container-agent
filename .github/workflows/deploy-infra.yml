@@ -51,7 +51,7 @@ jobs:
             --exclude faults/state/ \
             --exclude __pycache__/ \
             --exclude .git/ \
-            --exclude .venv/ \
+            --exclude .venv \
             --exclude runs/ \
             "$GITHUB_WORKSPACE/repo/" /opt/selfheal/
           cd /opt/selfheal
