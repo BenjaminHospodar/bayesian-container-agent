@@ -130,10 +130,11 @@ cd /opt/selfheal
 `legit_load=1` in the CSVs): nothing is broken, so disruptive actions should be scored as harmful.
 `jellyfin_stream` needs `JELLYFIN_API_KEY` in `.env` (Jellyfin → Dashboard → API Keys).
 
-`reset` also empties the webapp's `visits` table. Every request runs `SELECT count(*)` on it, so
-at loadgen's ~5 req/s it grows ~430k rows/day and the "healthy" latency drifts upward (4.7M rows
-had pushed p95 from ~0.06 s to ~0.24 s and Postgres to ~47% CPU at idle). Since every `run`
-episode starts with a reset, the healthy baseline stays stable across episodes and days.
+`reset` also rebuilds the webapp's `visits` table at a fixed 1.8M rows (`VISITS_BASELINE_ROWS`,
+~1.4 s). Every request runs `SELECT count(*)` on it, so its size sets the healthy latency: left
+alone it grows ~430k rows/day (4.7M rows had pushed p95 from ~0.06 s to ~0.24 s); emptied, p95
+drops to ~0.015 s, faster than anything in the training data. 1.8M rows is the size during the
+collection runs, so every episode starts from the baseline the agent was trained on.
 
 ### Seeded scenario runs (ground truth for training / evaluation)
 

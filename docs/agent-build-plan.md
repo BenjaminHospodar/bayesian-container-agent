@@ -31,6 +31,16 @@ Results (`experiments/results/`, regenerate with the commands in README §6):
 - `docker logs --since` scanned the whole 381 MB webapp log on every tick: 5.9 s per call and +0.9 cores of host CPU. That alone looked like CPU contention. Fixed with `--tail` (43 ms).
 - The live healthy baseline has drifted. The webapp runs `SELECT count(*) FROM visits` on every request, and the table now holds 4.7 M rows. Postgres sits at about 47% CPU and webapp p95 at about 0.24 s, against 0.06 s in training. The agent reads this, correctly, as Postgres CPU trouble. **Resolved Dec 7:** the table was emptied (4.73 M rows → 0; p95 back to 0.048 s, Postgres 2.5% CPU, the dry-run reads healthy with p > 0.99), and `inject.py reset` now runs `TRUNCATE visits` so the baseline can't drift again.
 
+**First live test, agent acting (Dec 7, `experiments/results/live_first/`):** 11 episodes, one per fault type.
+- Recovered 6 of 9 real faults, mean MTTR 10 s: crash 8.3 s, hang 16.9 s, cpu 9.6 s, mem 16.7 s, cache 4.5 s, partition 4.1 s. Legit load was left alone.
+- Not recovered: net_delay, bad_config, bad_deploy, with 9 unnecessary actions in total.
+
+Root causes and fixes, made after the run and not yet tested live:
+- **Stale evidence.** The agent acted on another service 2 ticks after a fix, while the 30 s window still showed the old symptoms. Now it waits 6 ticks after any action, judges outcomes at 7, and the simulator models 6 lag ticks, not 2.
+- **Emptied `visits` table.** It made the healthy stack faster than anything in training (p95 0.015 s). That read as `webapp:config`, causing spurious redeploys, and those "failures" then discounted the real fix for later episodes. `reset` now rebuilds the table at the training-time size (1.8 M rows, which gives p95 0.067 s and zero abnormal features), and failure memory expires after 5 min.
+
+With the fixes, simulator MTTR is 18.7 s (realistic lag). LOFO is measured over 5-min episodes.
+
 ---
 
 ## A. Cause vocabulary and correct actions

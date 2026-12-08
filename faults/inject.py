@@ -650,17 +650,23 @@ def cmd_revert(a):
             do_revert(r)
 
 
+VISITS_BASELINE_ROWS = int(os.environ.get("VISITS_BASELINE_ROWS", 1_800_000))
+
+
 def trim_visits() -> None:
-    """Empty the webapp's `visits` table. Every request runs SELECT count(*) on it, so at
-    loadgen's ~5 req/s it grows ~430k rows/day and latency creeps up with it (4.7M rows had
-    pushed p95 from ~0.06 s to ~0.24 s and Postgres to ~47% CPU at idle). Resetting it keeps
-    the healthy baseline stable across episodes, runs and days."""
+    """Rebuild the webapp's `visits` table at a FIXED size. Every request runs SELECT count(*)
+    on it, so its size sets the healthy latency. Left alone it grows ~430k rows/day (4.7M rows
+    had pushed p95 from ~0.06 s to ~0.24 s); emptied, the stack is faster than anything in the
+    training data (p95 ~0.015 s), which the agent reads as an anomaly. ~1.8M rows is the size
+    during the Nov 26-27 collection runs, so every episode starts from the trained baseline."""
     if not running("postgres") or inspect("postgres", "{{.State.Paused}}") == "true":
         return
-    r = subprocess.run(["docker", "exec", cname("postgres"), "psql", "-U", "app", "-d", "app",
-                        "-c", "TRUNCATE visits"], capture_output=True, text=True)
+    psql = ["docker", "exec", cname("postgres"), "psql", "-q", "-U", "app", "-d", "app"]
+    r = subprocess.run(psql + ["-c", "TRUNCATE visits",
+                               "-c", f"INSERT INTO visits SELECT now() FROM generate_series(1, {VISITS_BASELINE_ROWS})",
+                               "-c", "VACUUM ANALYZE visits"], capture_output=True, text=True)
     if r.returncode != 0:
-        print(f"  visits table not trimmed: {(r.stderr or r.stdout).strip()[:200]}")
+        print(f"  visits table not reset: {(r.stderr or r.stdout).strip()[:200]}")
 
 
 def cmd_reset(_):
