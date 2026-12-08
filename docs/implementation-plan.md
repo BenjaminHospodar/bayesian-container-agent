@@ -9,6 +9,8 @@
 
 **Skills to drive implementation:** `.cursor/skills/{bn-meu-agent,cascading-fault-simulator,lofo-baseline-experiments,live-docker-fault-hygiene}/SKILL.md`
 
+**Coverage:** Proposal gaps are folded into existing Ben/Shamoun stories (not new workstreams): software updates → `bad_deploy`+rollback; stress → `loadgen`/`traffic_spike`; host contention → docker stats/cAdvisor + jellyfin throttle; observations → latency/error rate/docker stats; multi-fault → compound cases already in `faults/`. See [`docs/team-stories.md`](team-stories.md) coverage table.
+
 ---
 
 ## Done vs Left (mapped to proposal)
