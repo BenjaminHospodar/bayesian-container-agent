@@ -32,7 +32,7 @@ case "${1:-}" in
       docker inspect -f "{{.Name}} restart={{.HostConfig.RestartPolicy.Name}} cpus={{.HostConfig.NanoCpus}} image={{.Config.Image}}" "selfheal-$c-1"
     done
     $INJ status
-    echo "Grafana: http://10.0.0.224:3000/d/selfheal-testbed  (start the agent, then wait ~40 s before scenario 1)"
+    echo "Grafana: http://10.0.0.224:3000/d/selfheal-testbed  (run this 15+ min before the demo; start the agent 3 min before)"
     ;;
   agent)
     mkdir -p runs
