@@ -2,10 +2,11 @@
 \label{sec:validation}
 
 \paragraph{Status.}
-This section documents the evaluation protocol aligned with the course rubric.
-We do \textbf{not} invent numerical results in this draft. Tables and figures
-will be populated from seeded JSON/CSV run artifacts once LOFO and baseline
-benchmarks complete.
+This section gives the evaluation protocol. Every number reported in
+\cref{sec:quantitative,sec:qualitative} comes from seeded run artifacts
+(\texttt{inject.py} episodes and the agent's JSONL decision log) under
+\texttt{experiments/results/}. The live baseline comparison is complete; the
+LOFO and sim-to-real delta tables are still to be added.
 
 \subsection{Leave-One-Fault-Type-Out (LOFO)}
 \label{sec:lofo}
@@ -59,49 +60,113 @@ restart policy fails; (4)~live onboarding of a new
 \section{Quantitative Results}
 \label{sec:quantitative}
 
-\textbf{TODO (pending seeded experiments).} No fabricated metrics.
-\cref{tab:results-placeholder} will hold mean \(\pm\) std across seeds for
-BN+MEU versus the three baselines once \texttt{experiments/} runs finish.
+\Cref{tab:live-overnight} compares BN+MEU with the three baselines on the live
+LXC stack. Each policy ran the same 11 seeded fault scenarios (9 real fault
+types plus two legitimate-load episodes, \texttt{traffic\_spike} and
+\texttt{jellyfin\_stream}) in each of 3 overnight rounds, 132 episodes in total
+(Dec~7--8, 2026). For \texttt{docker\_restart}, Docker's
+\texttt{unless-stopped} restart policy acted alone, with no agent process. BN+MEU recovered
+every real fault in every round, with a mean time to recovery of 19.3\,s; the
+best baseline (\texttt{random\_policy}) recovered 55.6\%.
 
 \begin{table}[t]
 \centering
-\caption{Placeholder for seeded benchmark summary (to be filled; no fabricated
-numbers).}
-\label{tab:results-placeholder}
+\caption{Live overnight comparison on the LXC testbed (3 rounds \(\times\) 11
+seeded faults per policy; mean \(\pm\) std across rounds). Recovered and MTTR
+cover the 9 real fault types; an unrecovered episode counts as the full 120\,s
+window. Downtime is seconds of failing health probes summed over a round's 11
+episodes. Legit disr.\ counts restarts or redeploys of a service under
+legitimate load.}
+\label{tab:live-overnight}
 \small
-\begin{tabular}{@{}lcccc@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-Method & MTTR (s) & RCA acc. & Unnec.\ acts & Downtime (s) \\
+Method & Recovered (\%) & MTTR (s) & Downtime (s) & Unnec.\ acts / inc. & Legit disr. \\
 \midrule
-BN+MEU (\method) & --- & --- & --- & --- \\
-\texttt{docker\_restart} & --- & --- & --- & --- \\
-\texttt{threshold\_rules} & --- & --- & --- & --- \\
-\texttt{random\_policy} & --- & --- & --- & --- \\
+BN+MEU (\method) & \textbf{100.0 \(\pm\) 0.0} & \textbf{19.3 \(\pm\) 3.2} & \textbf{206 \(\pm\) 29} & 0.3 \(\pm\) 0.1 & 0 \\
+\texttt{random\_policy} & 55.6 \(\pm\) 19.2 & 80.0 \(\pm\) 17.4 & 567 \(\pm\) 184 & 7.1 \(\pm\) 1.8 & 1.3 \(\pm\) 1.5 \\
+\texttt{threshold\_rules} & 29.6 \(\pm\) 6.4 & 95.0 \(\pm\) 2.6 & 664 \(\pm\) 31 & 2.4 \(\pm\) 0.2 & 0 \\
+\texttt{docker\_restart} & 22.2 \(\pm\) 0.0 & 100.6 \(\pm\) 3.6 & 713 \(\pm\) 30 & \textbf{0.0 \(\pm\) 0.0} & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+Docker's restart policy fixed only \texttt{crash} (in 1.2\,s, faster than
+BN+MEU's 5.7\,s) and \texttt{memory\_leak}; only BN+MEU fixed \texttt{hang} and
+\texttt{cpu\_spike}. Its slowest fault was \texttt{net\_delay} (55.8\,s). The
+agent's cost is 3.7 \(\pm\) 1.5 actions per round during the healthy warm-up,
+where the baselines almost never acted. Per-fault breakdowns are in
+\texttt{experiments/results/live\_overnight/summary.md}.
+
 Additional quantitative stubs to fill later:
 \begin{itemize}[noitemsep,topsep=2pt,leftmargin=5mm]
 \item LOFO per-fault accuracy table and confusion matrices.
-\item Sim-to-real MTTR / accuracy delta table.
+\item Sim-to-real MTTR / accuracy delta table (live MTTR 19.3\,s vs.\ 13.4\,s in simulation).
 \item Latency and 5xx SLO traces over incident windows.
 \end{itemize}
 
 \section{Qualitative Results}
 \label{sec:qualitative}
 
-\textbf{TODO (pending run artifacts).} Planned qualitative indicators (no
-invented plots in this draft):
-\begin{itemize}[noitemsep,topsep=2pt,leftmargin=5mm]
-\item Incident timeline plots pairing metric recovery with BN belief
-  trajectories and action markers.
-\item Per-tick decision audit excerpts: observed \(E_t\), top posteriors
-  \(P(C \mid E_{1:t})\), expected utilities \(\mathbb{E}[U(a)]\), chosen
-  \(a^{*}\), and rationale.
-\item Case studies for demo scenarios (upstream DB vs.\ downstream symptom;
-  Jellyfin throttle; bad-deploy rollback; new-container onboarding).
-\end{itemize}
-Structured JSONL decision logs (timestamp, evidence, posteriors, expected
-utilities, chosen action, ground-truth fault) are the intended source for
-these figures.
+Every tick the agent writes one JSONL decision record: the abnormal evidence
+\(E_t\), the top posteriors \(P(C \mid E_{1:t})\), the expected utility of every
+candidate action, the chosen \(a^{*}\), and a one-line rationale. The incident
+timelines below are drawn from those records and the \texttt{inject.py} ground
+truth of the second live pass (Dec~7, 2026).
+
+\paragraph{Bad deploy: the record behind one decision.}
+Nine seconds after the \texttt{selfheal-webapp:v2} image was deployed, the
+evidence was three webapp features in the \emph{high} bucket: log errors (22),
+HTTP 5xx log lines (22), and a 5xx ratio of 0.18. The top explanation was
+\texttt{webapp:deploy} (\(p=0.82\)); per service, the webapp was in
+\texttt{deploy} with \(p=0.97\), while Postgres and Redis were each at least
+92\% healthy. \Cref{tab:audit} shows the expected utilities. Only
+\texttt{redeploy\_known\_good:webapp} beat \texttt{noop}
+(\(\mathbb{E}[U]=3.42\): benefit 7.42 minus cost 4.00). Restarting the webapp
+scored \(-2.95\), because a restart keeps the bad image; this is the case where
+Docker's restart policy cannot help. The redeploy ran and the webapp recovered
+in 10.4\,s.
+
+\begin{table}[t]
+\centering
+\caption{Expected utilities at the bad-deploy decision tick (live, second
+pass; top explanation \texttt{webapp:deploy}, \(p=0.82\)). Selected rows of 15
+candidates.}
+\label{tab:audit}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Candidate action & \(\mathbb{E}[U]\) \\
+\midrule
+\texttt{redeploy\_known\_good:webapp} (chosen) & \textbf{3.42} \\
+\texttt{noop} & 0.00 \\
+\texttt{flush\_cache:redis} & \(-0.48\) \\
+\texttt{restart\_container:redis} & \(-2.57\) \\
+\texttt{restart\_container:postgres} & \(-2.67\) \\
+\texttt{restart\_container:webapp} & \(-2.95\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Incident timelines.}
+\Cref{fig:timelines} pairs webapp 5xx ratio and p95 latency with the BN's
+per-service belief that each service is faulty. Shaded ticks are those where
+the injected fault was active (ground truth); dashed lines mark actions. In the Postgres memory leak
+(right), belief moves to \texttt{postgres} while the webapp still serves without errors, and
+the agent restarts Postgres rather than the webapp that serves the traffic.
+Both panels show the main lag in the loop: the evidence window is 30\,s, so for
+a few ticks after a fix the metrics still hold pre-fix symptoms and webapp
+belief rises again. The 30\,s per-service cooldown stops the agent from acting
+on those stale symptoms, and no second action was taken in either incident.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/live_bad_deploy_webapp.png}\hfill
+\includegraphics[width=0.49\linewidth]{figures/live_memory_leak_postgres.png}
+\caption{Live incident timelines (second pass). Left: bad deploy on the webapp,
+fixed by \texttt{redeploy\_known\_good}. Right: memory leak in Postgres, fixed
+by restarting Postgres. Top: webapp 5xx ratio (\%) and p95 latency (s).
+Bottom: BN belief that each service is faulty; shading = fault active, dashed line = action.}
+\label{fig:timelines}
+\end{figure}
