@@ -20,7 +20,7 @@ from simulator.sim import Pools, SimBackend
 
 
 def run(seeds, temper=DEFAULTS["temper"], phases=DEFAULTS["phases"], policies=POLICIES,
-        max_ticks=36, df=None, quiet=False) -> pd.DataFrame:
+        max_ticks=36, df=None, quiet=False, planner_kw=None) -> pd.DataFrame:
     df = load() if df is None else df
     full = Pools(df)
     rows = []
@@ -34,7 +34,8 @@ def run(seeds, temper=DEFAULTS["temper"], phases=DEFAULTS["phases"], policies=PO
         for pol in policies:
             sim = SimBackend(pools, fallback=full, seed=seed)    # same RNG stream per policy
             for i, (ep, hyp) in enumerate(scen):
-                r = run_episode(pol, sim, ep, hyp, bn=bn, seed=seed * 1000 + i, max_ticks=max_ticks)
+                r = run_episode(pol, sim, ep, hyp, bn=bn, seed=seed * 1000 + i, max_ticks=max_ticks,
+                                planner_kw=planner_kw)
                 r["seed"] = seed
                 rows.append(r)
         if not quiet:
@@ -82,8 +83,12 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     ap.add_argument("--temper", type=float, default=DEFAULTS["temper"])
     ap.add_argument("--out", default="policies_sim")
+    ap.add_argument("--cooldown-override", type=float, default=None,
+                    help="experimental planner flag (off by default); use with a different --out")
+    ap.add_argument("--policies", nargs="+", default=list(POLICIES))
     a = ap.parse_args()
-    res = run(a.seeds, temper=a.temper)
+    kw = {"cooldown_override": a.cooldown_override} if a.cooldown_override is not None else None
+    res = run(a.seeds, temper=a.temper, policies=a.policies, planner_kw=kw)
     d = out_dir(a.out)
     res.to_csv(d / "episodes.csv", index=False)
     agg = summarise(res)
@@ -91,7 +96,8 @@ def main():
     (d / "summary.md").write_text(f"Simulator, seeds {a.seeds}, temper {a.temper}\n\n{table}\n")
     by_fault = res[res.had_fault].groupby(["fault_types", "policy"])["mttr_capped_s"].mean().unstack().round(1)
     by_fault.to_csv(d / "mttr_by_fault.csv")
-    write_json(d / "config.json", {"seeds": a.seeds, "temper": a.temper, "phases": DEFAULTS["phases"]})
+    write_json(d / "config.json", {"seeds": a.seeds, "temper": a.temper, "phases": DEFAULTS["phases"],
+                                       "cooldown_override": a.cooldown_override})
     try:
         from experiments.plots import plot_policies
         plot_policies(agg, d / "policies.png")

@@ -29,7 +29,7 @@ FAULT_TYPES = ["crash", "hang", "cpu_spike", "memory_leak", "cache_full", "net_d
 LEGIT = {"traffic_spike", "jellyfin_stream"}
 
 
-def run(temper=DEFAULTS["temper"], seed=0, types=FAULT_TYPES):
+def run(temper=DEFAULTS["temper"], seed=0, types=FAULT_TYPES, planner_kw=None):
     df = load()
     full = Pools(df)
     rows, per_row = [], []
@@ -51,7 +51,7 @@ def run(temper=DEFAULTS["temper"], seed=0, types=FAULT_TYPES):
         scen = test[test["phase"] == "fault"].groupby("episode")["hyp"].first()
         # 5 min: a never-seen fault needs several tries, and each outcome takes the 30 s
         # evidence window (+1 tick) to judge, so 3 min turns remediation into a race with the cap
-        sims = [run_episode("bn_meu", sim, ep, h, bn=bn, seed=seed, max_ticks=60) for ep, h in scen.items()]
+        sims = [run_episode("bn_meu", sim, ep, h, bn=bn, seed=seed, max_ticks=60, planner_kw=planner_kw) for ep, h in scen.items()]
         sims = pd.DataFrame(sims)
         if F in LEGIT:
             remed = 100 * (sims["disrupted_legit"] == 0).mean()
@@ -74,16 +74,21 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--temper", type=float, default=DEFAULTS["temper"])
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--cooldown-override", type=float, default=None,
+                    help="experimental planner flag (off by default); results go to lofo_override/")
+    ap.add_argument("--types", nargs="+", default=FAULT_TYPES)
     a = ap.parse_args()
-    table, rows = run(a.temper, a.seed)
-    d = out_dir("lofo")
+    kw = {"cooldown_override": a.cooldown_override} if a.cooldown_override is not None else None
+    table, rows = run(a.temper, a.seed, types=a.types, planner_kw=kw)
+    d = out_dir("lofo" if kw is None else "lofo_override")
     table.to_csv(d / "lofo.csv", index=False)
     rows.to_csv(d / "rows.csv", index=False)
     conf = pd.crosstab(rows["held_out"], rows["filtered_type"])
     conf.to_csv(d / "confusion.csv")
     md = df_to_md(table)
-    (d / "summary.md").write_text(f"LOFO (temper {a.temper}, seed {a.seed})\n\n{md}\n")
-    write_json(d / "config.json", {"temper": a.temper, "seed": a.seed})
+    extra = "" if kw is None else f", cooldown_override {a.cooldown_override}"
+    (d / "summary.md").write_text(f"LOFO (temper {a.temper}, seed {a.seed}{extra})\n\n{md}\n")
+    write_json(d / "config.json", {"temper": a.temper, "seed": a.seed, "cooldown_override": a.cooldown_override})
     try:
         from experiments.plots import plot_confusion, plot_lofo
         plot_lofo(table, d / "lofo.png")

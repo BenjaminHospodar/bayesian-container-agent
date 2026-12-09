@@ -11,9 +11,10 @@ from simulator.sim import SimBackend
 POLICIES = ["bn_meu", "docker_restart", "threshold_rules", "random_policy"]
 
 
-def make_policy(name: str, backend: SimBackend, bn=None, seed: int = 0, p_stay: float = 0.9):
+def make_policy(name: str, backend: SimBackend, bn=None, seed: int = 0, p_stay: float = 0.9,
+                planner_kw: dict | None = None):
     if name == "bn_meu":
-        return Agent(bn, backend, planner=MEUPlanner(), p_stay=p_stay)
+        return Agent(bn, backend, planner=MEUPlanner(**(planner_kw or {})), p_stay=p_stay)
     if name == "docker_restart":
         return DockerRestartPolicy(backend)
     if name == "threshold_rules":
@@ -24,9 +25,10 @@ def make_policy(name: str, backend: SimBackend, bn=None, seed: int = 0, p_stay: 
 
 
 def run_episode(policy_name: str, backend: SimBackend, episode: str, hyp: frozenset,
-                bn=None, seed: int = 0, warmup: int = 6, max_ticks: int = 36) -> dict:
+                bn=None, seed: int = 0, warmup: int = 6, max_ticks: int = 36,
+                planner_kw: dict | None = None) -> dict:
     backend.start(episode, hyp, warmup=warmup, max_ticks=max_ticks)
-    pol = make_policy(policy_name, backend, bn, seed)
+    pol = make_policy(policy_name, backend, bn, seed, planner_kw=planner_kw)
     while not backend.done:
         pol.step()
         backend.advance()

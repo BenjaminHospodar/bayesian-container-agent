@@ -11,12 +11,35 @@ smoothing. MEU requires hand-specified resolve probabilities and costs that
 should be calibrated against held-out episodes. The live LXC is resource-thin
 (2 cores / 4\,GB), so absolute MTTR numbers will not transfer to production
 clusters. Observability lag (Prometheus scrape interval, log feature windows)
-bounds how quickly posteriors can react. This draft intentionally omits
-fabricated metrics.
+bounds how quickly posteriors can react.
+
+\paragraph{A never-seen fault the cooldown blocks: \texttt{bad\_config}.}
+With \texttt{bad\_config} held out of training, the agent fixes only 37.5\% of
+those episodes in the simulator (MTTR 194\,s), against 82--100\% for the other
+held-out real faults. A wrong webapp setting such as a bad database password
+first looks like a Postgres problem, so the agent restarts Postgres on a weak
+belief (\(p=0.15\), \(\mathbb{E}[U]=0.17\)). Within 15\,s the posterior settles
+on the webapp (\(p=0.96\)) and redeploying it scores \(\mathbb{E}[U]=3.3\), but
+the 30\,s global cooldown blocks every action. When the cooldown ends, the failed
+restart has moved Postgres belief to \texttt{unknown}, a network reconnect
+narrowly outscores the redeploy, and the agent cycles through reconnects until
+the 5\,min cap. The global cooldown exists because the first live pass acted on
+stale symptoms; together with a database baseline fix, it cut unnecessary live
+actions from 9 to 1 between the first and second passes.
+
+As an ablation (not deployed), we let an action on a \emph{different} service
+bypass the global cooldown when its \(\mathbb{E}[U] \ge 2\). Held-out
+\texttt{bad\_config} rises to 95.8\% (MTTR 24.8\,s), with no LOFO regressions
+(held-out \texttt{net\_partition} MTTR falls from 100\,s to 80\,s). On the
+5-seed simulator comparison, MTTR falls from 18.7\,s to 15.8\,s, but
+false-alarm actions rise from 1.4 to 1.8 per seed and one legitimate-load
+episode in five seeds is interrupted. Because that is the failure the cooldown
+was added to prevent live, the deployed agent keeps the plain cooldown.
 
 \paragraph{Future work.}
-Calibrate \(P(\mathrm{resolve}\mid c,a)\) and \(\mathrm{Cost}(a)\) from
-held-out episodes; expand fault coverage for multi-fault compounds; automate
+Validate the cooldown override live and gate it on posterior confidence
+rather than a fixed utility; calibrate \(P(\mathrm{resolve}\mid c,a)\) and
+\(\mathrm{Cost}(a)\) from held-out episodes; expand fault coverage for multi-fault compounds; automate
 end-to-end seeded benchmark plots from JSONL artifacts; and explore limited
 online CPT updates when new labelled services appear---without sacrificing the
 inspectability that distinguishes \method from opaque policies.

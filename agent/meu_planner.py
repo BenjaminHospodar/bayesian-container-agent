@@ -39,12 +39,18 @@ class Choice:
 class MEUPlanner:
     def __init__(self, target_cooldown: int = 6, global_cooldown: int = 6,
                  throttle_cpus: float = 0.5, mitigated_factor: float = 0.2, fail_discount: float = 0.3,
-                 failure_memory: int = 60):
+                 failure_memory: int = 60, cooldown_override: float | None = None):
         # Evidence is a 30 s trailing window (6 ticks), so for ~6 ticks after ANY action the
         # symptoms still look broken. Acting again inside that window (on any service) chases
         # stale evidence: the first live run restarted the webapp 10 s after fixing a redis crash.
         # Outcomes are judged one tick after the window has fully refreshed.
         self.target_cooldown, self.global_cooldown = target_cooldown, global_cooldown
+        # Experimental, off by default (None): inside the global cooldown, still allow an action on a
+        # *different* service whose EU is at least this high. The global wait stops the agent chasing
+        # stale symptoms, but it also blocks a clearly better fix elsewhere after a wrong first guess
+        # (never-seen bad_config: restart postgres on p=0.15, then redeploy webapp at EU 3.3 sits blocked).
+        self.cooldown_override = cooldown_override
+        self.last_target: str | None = None
         self.throttle_cpus, self.mitigated_factor = throttle_cpus, mitigated_factor
         self.fail_discount = fail_discount
         # Failure evidence expires (60 ticks = 5 min, long enough to try ~4 fixes in turn): otherwise a misjudged outcome keeps the
@@ -66,6 +72,7 @@ class MEUPlanner:
         self.refuted.clear()
         self.pending.clear()
         self.last_any = -10**9
+        self.last_target = None
 
     def observe_outcomes(self, bn, b: np.ndarray, tick: int) -> list[str]:
         """Score earlier actions once their evidence window has passed. Returns notes for the audit."""
@@ -107,7 +114,7 @@ class MEUPlanner:
             if p == 0:
                 continue
             parts = [(h, p)]
-            for sc in h:
+            for sc in sorted(h):        # fixed order: frozenset order varies with PYTHONHASHSEED
                 f = self.refuted.get(sc, 1.0)
                 if f >= 1.0 or sc[1] == UNKNOWN:
                     continue
@@ -137,8 +144,9 @@ class MEUPlanner:
         out: list[tuple[str, str | None]] = [("noop", None)]
         for s in topo.names:
             out += [("restart_container", s), ("redeploy_known_good", s), ("reconnect_network", s)]
-            states = set(svc_states.get(s, []))
-            for c in states:
+            # ordered, not a set: candidate order breaks EU ties, and set order changes with
+            # PYTHONHASHSEED, which made LOFO results differ from one process to the next
+            for c in dict.fromkeys(svc_states.get(s, [])):
                 for a in STATE_ACTIONS.get(c, ()):
                     out.append((a, s))
             if topo.priority(s) == "low":
@@ -179,20 +187,23 @@ class MEUPlanner:
         rows.sort(key=lambda r: -r["eu"])
         return rows
 
-    def allowed(self, action: str, target: str | None, tick: int) -> bool:
+    def allowed(self, action: str, target: str | None, tick: int, eu: float | None = None) -> bool:
         if action == "noop":
             return True
         # strictly longer than the evidence window: an action is never repeated before its
         # outcome has been judged (observe_outcomes judges at target_cooldown + 1 ticks)
         if tick - self.last_any <= self.global_cooldown:
-            return False
+            override = (self.cooldown_override is not None and eu is not None and target is not None
+                        and target != self.last_target and eu >= self.cooldown_override)
+            if not override:
+                return False
         if action == "unthrottle":
             return tick - self.throttled.get(target, tick) > self.target_cooldown
         return tick - self.last_action_tick.get(target, -10**9) > self.target_cooldown
 
     def decide(self, bn, b: np.ndarray, topo: Topology, tick: int) -> Choice:
         rows = self.evaluate(bn, b, topo)
-        best = next(r for r in rows if self.allowed(r["action"], r["target"], tick))
+        best = next(r for r in rows if self.allowed(r["action"], r["target"], tick, r["eu"]))
         top = bn.top(self.corrected(bn, b), 3)
         if best["action"] == "noop":
             why = (f"no action has positive expected utility (best: {rows[0]['action']}:{rows[0]['target']}"
@@ -208,6 +219,7 @@ class MEUPlanner:
         if action == "noop" or target is None:
             return
         self.last_any = tick
+        self.last_target = target
         self.last_action_tick[target] = tick
         if action not in ("throttle_low_priority", "unthrottle"):
             self.pending.append((action, target, tick))

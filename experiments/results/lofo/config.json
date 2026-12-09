@@ -1,4 +1,5 @@
 {
   "temper": 3.0,
-  "seed": 0
+  "seed": 0,
+  "cooldown_override": null
 }
