@@ -8,9 +8,13 @@ name: Deploy infra
 on:
   push:
     branches: [main]
-    paths:
-      - "**"
-      - ".github/workflows/deploy-infra.yml"
+    # Report, docs and committed result files never affect the live stack, so pushing
+    # them must not redeploy it (e.g. a report fix mid-demo or mid-collection run).
+    paths-ignore:
+      - "report/**"
+      - "docs/**"
+      - "experiments/results/**"
+      - "**/*.md"
   workflow_dispatch:
 
 concurrency:

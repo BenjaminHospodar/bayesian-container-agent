@@ -1,6 +1,6 @@
 # Agent Build Plan: BN diagnosis + MEU remediation
 
-**As of:** Mon Dec 7, 2026. **Tracker (owners, dates):** [`implementation-plan.md`](implementation-plan.md). **Spec:** repo-root `AGENTS.md`.
+**As of:** Mon Dec 7, 2026. **Tracker (owners, dates):** [`archive/implementation-plan.md`](archive/implementation-plan.md). **Spec:** repo-root `AGENTS.md`.
 **Beginner explainer:** [How the Self-Healing Agent Works (Beginner's Guide)](https://claude.ai/artifact/3hJG9XCP3Wr1vnT1VvTLYK).
 
 This is the technical design: what to build, the decisions already made, and how it is evaluated. The tracker says who does what and when.

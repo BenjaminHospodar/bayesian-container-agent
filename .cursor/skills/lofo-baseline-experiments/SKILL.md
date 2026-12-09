@@ -9,7 +9,7 @@ description: >-
 
 # LOFO + Baseline Experiments
 
-Canonical validation: [`AGENTS.md`](../../../AGENTS.md) §5. Plan: [`docs/implementation-plan.md`](../../../docs/implementation-plan.md). Fault runner: [`faults/inject.py`](../../../faults/inject.py) `run`.
+Canonical validation: [`AGENTS.md`](../../../AGENTS.md) §5. Plan: [`docs/archive/implementation-plan.md`](../../../docs/archive/implementation-plan.md). Fault runner: [`faults/inject.py`](../../../faults/inject.py) `run`.
 
 ## Layout
 

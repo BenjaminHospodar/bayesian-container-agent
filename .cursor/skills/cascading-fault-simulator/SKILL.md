@@ -10,7 +10,7 @@ description: >-
 
 # Cascading-Fault Simulator + CPT Learning
 
-Canonical spec: [`AGENTS.md`](../../../AGENTS.md). Live fault catalog: [`faults/inject.py`](../../../faults/inject.py). Training CSV schema: [`README.md`](../../../README.md) §5. Plan: [`docs/implementation-plan.md`](../../../docs/implementation-plan.md).
+Canonical spec: [`AGENTS.md`](../../../AGENTS.md). Live fault catalog: [`faults/inject.py`](../../../faults/inject.py). Training CSV schema: [`README.md`](../../../README.md) §5. Plan: [`docs/archive/implementation-plan.md`](../../../docs/archive/implementation-plan.md).
 
 ## Goals
 

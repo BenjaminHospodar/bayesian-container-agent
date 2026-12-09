@@ -1,18 +1,18 @@
-# COMP 3106 Autonomous Self-Healing Agent (`final-project` / `selfheal`)
+# COMP 3106 Autonomous Self-Healing Agent (`selfheal`)
 
 Autonomous self-healing infrastructure agent for multi-container self-hosted microservices using **Bayesian Network (BN) root-cause diagnosis** and **Maximum Expected Utility (MEU) action selection**, trained in a **Python cascading-fault simulator** and evaluated via **sim-to-real transfer** on a live Proxmox LXC Docker stack.
 
 - **Course**: COMP 3106 (Introduction to Artificial Intelligence, Fall 2026, Carleton University — Prof. Zinovi Rabinovich)
 - **Team**: Benjamin Hospodar (`101268107`), Shamoun Yousuf (`101257000`)
-- **GitHub Repository**: [`https://github.com/shamounY/comp3106`](https://github.com/shamounY/comp3106) (`main` branch, under `final-project/`)
-- **Live Testbed Host**: Proxmox Debian 13 LXC (`root@10.0.0.224`), where `final-project/infra/` is deployed at `/opt/selfheal`
+- **GitHub Repository**: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (`main` branch; flat layout at the repo root)
+- **Live Testbed Host**: Proxmox Debian 13 LXC (`root@10.0.0.224`), where the whole repo is deployed at `/opt/selfheal`
 - **Deadlines**: Live Demo **Dec 7–11, 2026** (20%, 8m demo + 5m Q&A) · GitHub Implementation **Dec 11, 2026** (16%) · Final Report **Dec 11, 2026** (52%, ≤10 pages PDF)
 
 ---
 
 ## 1. Non-Negotiable Architecture Boundary
 
-1. **Run the Python agent OUTSIDE `infra/docker-compose.yml`** (in a host Python 3.12 `.venv` on the LXC, or an isolated compose file mounting `/var/run/docker.sock`) so restarting, throttling, or rolling back managed containers never terminates the agent.
+1. **Run the Python agent OUTSIDE `docker-compose.yml`** (in a host Python 3.12 `.venv` on the LXC, or an isolated compose file mounting `/var/run/docker.sock`) so restarting, throttling, or rolling back managed containers never terminates the agent.
 2. **Never hardcode container names or static topology.** Discover managed services, priorities, and dependency edges dynamically from Docker container labels (`selfheal.*`) so newly added containers are monitored automatically without code or rule edits.
 3. **Never target observability or traffic containers.** Only act on containers with `selfheal.managed=true` (`webapp`, `postgres`, `redis`, `jellyfin`, plus any newly added labelled service). Never restart, throttle, or kill `prometheus`, `grafana`, `cadvisor`, `*-exporter`, or `loadgen`.
 4. **Keep `RESTART_POLICY=no` during agent runs.** Set `RESTART_POLICY=unless-stopped` **only** when running Baseline 1 (Docker's built-in restart policy), then restore `RESTART_POLICY=no`.
@@ -21,29 +21,31 @@ Autonomous self-healing infrastructure agent for multi-container self-hosted mic
 
 ## 2. Repository & LXC Deployment Layout
 
-In [`shamounY/comp3106`](https://github.com/shamounY/comp3106/tree/main/final-project/infra), all project code lives under `final-project/` (keep course assignments on other branches/directories untouched). On the LXC (`10.0.0.224`), `/opt/selfheal` currently mirrors `final-project/infra/` (or once `comp3106` is cloned on the LXC, `/opt/selfheal` can symlink directly to `comp3106/final-project/infra`):
+The repo is flat: the Docker testbed and the agent code sit side by side at the root. A push to `main` runs `.github/workflows/deploy-infra.yml` on the LXC's self-hosted runner, which rsyncs the whole repo to `/opt/selfheal` (keeping `.env`, `media/`, `faults/{logs,data,state}/`, `.venv` and `runs/`) and runs `docker compose up -d --build`. Pushes that only touch `report/`, `docs/`, `experiments/results/` or `*.md` files do not deploy.
 
 ```text
-comp3106/
-└── final-project/
-    ├── AGENTS.md                 # Canonical AI agent & project specification (shared by Cursor & Claude Code)
-    ├── CLAUDE.md                 # Claude Code entrypoint (@AGENTS.md + workflow commands)
-    ├── infra/                    # Deployed at /opt/selfheal on LXC (10.0.0.224)
-    │   ├── docker-compose.yml    # Managed microservices + Prometheus/Grafana/exporters + loadgen
-    │   ├── webapp/               # FastAPI service (:8080 -> :8000), Postgres+Redis client; v2 image = bad deploy
-    │   ├── prometheus/           # 5s scrape config for fine-grained MTTR measurement
-    │   ├── grafana/              # Provisioned Prometheus datasource + Self-Healing Testbed dashboard (:3000)
-    │   └── faults/               # inject.py (12 seeded faults + episode runner), collect.py (training CSVs)
-    ├── agent/                    # Core AI package (runs on LXC host Python 3.12 .venv)
-    │   ├── discovery.py          # Dynamic topology builder from Docker `selfheal.*` labels
-    │   ├── bn_diagnosis.py       # Bayesian Network structure, CPT learning, sequential posterior inference
-    │   ├── meu_planner.py        # Cost/utility model & Maximum Expected Utility action selector
-    │   ├── observers/            # Prometheus PromQL + Docker stats/log feature extractors
-    │   └── actuators/            # Safe Docker SDK / Compose remediation executors
-    ├── simulator/                # Fast Python cascading-fault simulator (thousands of training episodes)
-    ├── baselines/                # 3 baselines: docker_restart, threshold_rules, random_policy
-    ├── experiments/              # LOFO cross-validation, seeded benchmark runner, sim-to-real & plot scripts
-    └── tests/                    # Unit & integration tests for BN inference, MEU decisions, and simulator parity
+bayesian-container-agent/          # = /opt/selfheal on the LXC (10.0.0.224)
+├── AGENTS.md, CLAUDE.md           # Project spec for AI agents (Cursor & Claude Code)
+├── README.md, HOW-IT-WORKS.md     # Testbed + agent usage; how the testbed works
+├── docker-compose.yml             # Managed services + Prometheus/Grafana/exporters + loadgen
+├── webapp/                        # FastAPI service (:8080 -> :8000), Postgres+Redis client; v2 image = bad deploy
+├── prometheus/                    # 5s scrape config
+├── grafana/                       # Provisioned datasource + Self-Healing Testbed dashboard (:3000)
+├── faults/                        # inject.py (12 seeded faults + episode runner), collect.py (training CSVs)
+├── agent/                         # BN + MEU agent (runs in a host .venv, outside compose)
+│   ├── discovery.py               # Topology from Docker `selfheal.*` labels
+│   ├── features.py, discretize.py # Evidence features and buckets
+│   ├── bn_diagnosis.py            # BN structure, CPT learning, belief filter
+│   ├── meu_planner.py             # Utility model and MEU action selection
+│   ├── loop.py                    # Tick loop + CLI (python -m agent.loop), JSONL decision log
+│   ├── observers/, actuators/     # Live Prometheus/log reader; Docker remediation actions
+│   └── artifacts/model.json       # Trained model
+├── simulator/                     # Replay simulator (same backend interface as live)
+├── baselines/                     # docker_restart, threshold_rules, random_policy
+├── experiments/                   # CV, LOFO, policy comparison, live scoring, plots; results/ = committed summaries
+├── tests/                         # pytest suite
+├── docs/                          # Build plan, team stories; archive/ = superseded plans
+└── report/                        # LaTeX report (main.tex -> main.pdf)
 ```
 
 ---
@@ -78,7 +80,7 @@ comp3106/
 
 ---
 
-## 4. Testbed & Observability Reference (`final-project/infra` ↔ `/opt/selfheal`)
+## 4. Testbed & Observability Reference (repo root ↔ `/opt/selfheal`)
 
 ### Service Endpoints (LXC Host `10.0.0.224` / `localhost`)
 - **Webapp**: `http://localhost:8080` (`/`, `/health`, `/metrics`) — `high` priority, `depends_on: postgres,redis`
@@ -112,7 +114,7 @@ Every experiment script must use **explicit random seeds** and output structured
    - **Baseline 2 (`threshold_rules`)**: Deterministic static threshold script (e.g., if `/health` fails or 5xx > 5% or mem > 90% → `docker restart` the alerting service).
    - **Baseline 3 (`random_policy`)**: Uniformly random action from valid actions whenever an anomaly is detected.
 3. **Sim-to-Real Transfer Evaluation**:
-   - Compare BN+MEU trained in `simulator/` when evaluated in `simulator/` vs. live Docker (`infra/`), including single-fault, noisy-neighbor contention, bad-deploy rollback, newly added container onboarding, and compound faults.
+   - Compare BN+MEU trained in `simulator/` when evaluated in `simulator/` vs. live Docker (the LXC stack), including single-fault, noisy-neighbor contention, bad-deploy rollback, newly added container onboarding, and compound faults.
 4. **Required Quantitative Metrics (Report Mean ± Std Dev across multiple seeds)**:
    - **Mean Time to Recovery (MTTR)** (seconds from fault injection until health + latency/error SLOs stabilize)
    - **Root-Cause Identification Accuracy** (and full confusion matrix)
@@ -127,12 +129,12 @@ Every experiment script must use **explicit random seeds** and output structured
 ## 6. Workflow, Testing & Git Hygiene
 
 - **Rubric Grades Git Commit History (4/16 Implementation pts)**:
-  - Push regular, atomic weekly commits to [`https://github.com/shamounY/comp3106`](https://github.com/shamounY/comp3106) under `final-project/` (`Week 1` infra/lit review → `Weeks 2–3` simulator, BN+MEU, baselines → `Week 4` LOFO & live experiments → `Week 5` demo & report).
+  - Push regular, atomic weekly commits to `main` (`Week 1` infra/lit review → `Weeks 2–3` simulator, BN+MEU, baselines → `Week 4` LOFO & live experiments → `Week 5` demo & report).
   - Both group members (**Benjamin Hospodar** and **Shamoun Yousuf**) must contribute balanced, regular commits.
   - **Never commit `.env`**, `media/`, raw gigabyte fault files, or `.venv/`.
 - **Quick Stack Commands (on LXC)**:
   ```bash
-  cd /opt/selfheal   # (or final-project/infra)
+  cd /opt/selfheal   # (or the repo root locally)
   docker compose up -d --build
   docker compose ps
   curl -fsS http://localhost:8080/health && curl -fsS http://localhost:9090/-/healthy

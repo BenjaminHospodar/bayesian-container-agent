@@ -5,10 +5,10 @@
 ## Claude Code Operational Guide
 
 ### Repository & LXC Layout
-- **GitHub Repository**: [`https://github.com/shamounY/comp3106`](https://github.com/shamounY/comp3106) (`main` branch). All project files belong in **`final-project/`** (`final-project/infra/`, `final-project/agent/`, `final-project/simulator/`, `final-project/faults/`, `final-project/baselines/`, `final-project/experiments/`, `final-project/tests/`). Do not modify unrelated course assignment folders/branches in `comp3106`.
-- **Live LXC Deployment (`root@10.0.0.224`)**: `final-project/infra/` is deployed and running at `/opt/selfheal` (compose project name `selfheal`). If `shamounY/comp3106` is cloned onto the LXC (e.g., `/opt/comp3106`), keep `/opt/selfheal` symlinked or synced to `/opt/comp3106/final-project/infra` so `docker compose` volume names (`selfheal_*`) remain intact.
-- **Python Environment**: Run the agent, simulator, and `pytest` from a host-side Python 3.12 `.venv` (`python3 -m venv .venv && .venv/bin/pip install ...`) **outside** `infra/docker-compose.yml`.
-- **Secrets**: Never read, print, or commit `.env`. Reference `infra/.env.example` (or `/opt/selfheal/.env.example`) when checking environment variable names.
+- **GitHub Repository**: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (`main` branch). Flat layout: testbed (`docker-compose.yml`, `webapp/`, `prometheus/`, `grafana/`, `faults/`) and agent code (`agent/`, `simulator/`, `baselines/`, `experiments/`, `tests/`) at the repo root; see AGENTS.md §2.
+- **Live LXC Deployment (`root@10.0.0.224`)**: the repo is deployed and running at `/opt/selfheal` (compose project name `selfheal`, so volumes are `selfheal_*`).
+- **Python Environment**: Run the agent, simulator, and `pytest` from a host-side Python 3.12 `.venv` (`python3 -m venv .venv && .venv/bin/pip install ...`) **outside** `docker-compose.yml`.
+- **Secrets**: Never read, print, or commit `.env`. Reference `.env.example` (or `/opt/selfheal/.env.example`) when checking environment variable names.
 
 ### Standard Verification Loop
 Before concluding any code change:
@@ -30,9 +30,9 @@ Before concluding any code change:
 - **`faults/collect.py`** turns episodes + Prometheus + saved container logs into `faults/data/steps.csv` / `episodes.csv` (README §5).
 - `faults/logs/`, `faults/data/`, `faults/state/` exist only on the LXC (gitignored, excluded from the deploy rsync). Never delete them; check `pgrep -af 'inject\.py run'` before touching the stack, since collection runs take hours.
 - A bad deploy is the `selfheal-webapp:v2` image (regression baked in at build time), not an env var; roll back with `WEBAPP_TAG=v1 docker compose up -d --no-deps webapp`.
-- Pushing to `main` under `final-project/infra/**` redeploys the LXC via `.github/workflows/deploy-infra.yml` (self-hosted runner, user `ghrunner`, which must own `/opt/selfheal`).
+- Pushing to `main` redeploys the LXC via `.github/workflows/deploy-infra.yml` (self-hosted runner, user `ghrunner`, which must own `/opt/selfheal`), except pushes that only touch `report/`, `docs/`, `experiments/results/` or `*.md`.
 
 ### Implementation Priorities for Claude Code
-- Keep simulator (`final-project/simulator/`) and live Docker (`final-project/agent/observers/`, `final-project/agent/actuators/`) behind a shared environment/adapter interface so the **exact same `BNDiagnosis` and `MEUPlanner` code** runs in thousands of offline episodes and on live containers (enabling clean sim-to-real evaluation).
+- Keep simulator (`simulator/`) and live Docker (`agent/observers/`, `agent/actuators/`) behind a shared environment/adapter interface so the **exact same `BNDiagnosis` and `MEUPlanner` code** runs in thousands of offline episodes and on live containers (enabling clean sim-to-real evaluation).
 - Always apply Laplace/Dirichlet smoothing to Bayesian Network CPTs so Leave-One-Fault-Type-Out (LOFO) evaluation handles zero-count symptom combinations gracefully instead of producing `NaN` or zero posteriors.
 - Emit structured JSONL decision traces (`timestamp`, `evidence`, `posteriors`, `expected_utilities`, `chosen_action`, `ground_truth_fault`) on every step so quantitative metrics (MTTR, accuracy, unnecessary actions, downtime) and qualitative incident timeline plots are generated from the same run artifacts.
