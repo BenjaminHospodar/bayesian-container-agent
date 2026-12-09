@@ -12,6 +12,7 @@ import json
 import time
 from pathlib import Path
 
+from agent import features as F
 from agent.bn_diagnosis import BeliefFilter, BNDiagnosis
 from agent.discretize import BIN_NAMES, NORMAL
 from agent.meu_planner import MEUPlanner
@@ -24,8 +25,16 @@ KEY_METRICS = ["webapp_err_ratio", "webapp_p95_s", "webapp_req_rate", "lxc_cpu_c
 class Agent:
     def __init__(self, bn: BNDiagnosis, backend, planner: MEUPlanner | None = None,
                  audit_path: Path | str | None = None, dry_run: bool = False, p_stay: float = 0.9,
-                 episode: str | None = None):
+                 episode: str | None = None, settle_ticks: int = 12):
         self.bn, self.backend = bn, backend
+        # A newly discovered service has no data of its own, so for settle_ticks (60 s) the agent
+        # only watches it: it learns what normal looks like for that service before judging it.
+        # Without this, a new idle container looked faulty (no metrics yet on its first tick, then
+        # values below anything seen in training), got restarted, and that "failed" restart
+        # discounted the fix it needed when it really crashed (demo rehearsal, Dec 8).
+        self.settle_ticks = settle_ticks
+        self.settle_until: dict[str, int] = {}
+        self.samples: dict[str, dict[str, list]] = {}
         self.planner = planner or MEUPlanner()
         self.dry_run, self.p_stay, self.episode = dry_run, p_stay, episode
         self.audit = open(audit_path, "a") if audit_path else None
@@ -38,20 +47,51 @@ class Agent:
         self.last: tuple[str, str | None] = ("noop", None)
         self.history: list[dict] = []
 
+    def _own_features(self, svc: str) -> list[str]:
+        names = self.bn.topology.names
+        return [f for f in self.bn.features if F.owner(f, names)[0] == svc]
+
     def _sync_topology(self):
         topo = self.backend.topology()
         if topo.signature() != self.sig:          # new / removed service: rebuild, no retraining
             self.bn.compile(topo)
             self.filter = BeliefFilter(self.bn, self.p_stay)
             self.sig = topo.signature()
+            disc = self.bn.disc
+            for s in topo.names:
+                own = self._own_features(s)
+                unseen = own and not any(f in disc.th or f in disc.absent_ok for f in own)
+                if unseen and s not in self.settle_until:
+                    self.settle_until[s] = self.tick + self.settle_ticks
+                    self.samples[s] = {f: [] for f in own}
+            for s in [s for s in self.settle_until if s not in topo.names]:
+                self.settle_until.pop(s)
+                self.samples.pop(s, None)
+            self.planner.settling = set(self.settle_until)
             return True
         return False
+
+    def _settle(self, obs: dict, bins) -> list[str]:
+        """Record settling services' raw values, keep their evidence neutral, and learn their
+        baseline once the window is over. Returns the services that finished this tick."""
+        done = []
+        for s, until in list(self.settle_until.items()):
+            for f, vals in self.samples[s].items():
+                vals.append(obs.get(f))
+                bins[self.bn.features.index(f)] = NORMAL
+            if self.tick >= until:
+                self.bn.disc.fit_online(self.samples.pop(s))
+                self.settle_until.pop(s)
+                done.append(s)
+        self.planner.settling = set(self.settle_until)
+        return done
 
     def step(self) -> dict:
         onboarded = self._sync_topology()
         topo = self.bn.topology
         obs = self.backend.observe()
         bins = self.bn.bins(obs)
+        settled = self._settle(obs, bins)
         self.filter.predict(*self.last)
         b = self.filter.update(bins)
         outcomes = self.planner.observe_outcomes(self.bn, b, self.tick)
@@ -68,6 +108,7 @@ class Agent:
             "timestamp": self.backend.now(), "tick": self.tick, "episode": self.episode,
             "topology": {s: {"priority": topo.priority(s), "depends_on": topo.services[s].depends_on}
                          for s in topo.names} if onboarded else None,
+            "settling": sorted(self.settle_until), "baseline_learned": settled,
             "metrics": {k: obs.get(k) for k in KEY_METRICS + [f"{s}_running" for s in topo.names]},
             "evidence": {f: {"value": obs.get(f), "bin": BIN_NAMES[x]}
                          for f, x in zip(self.bn.features, bins) if x != NORMAL},
@@ -139,6 +180,10 @@ def main():
                     svcs = ", ".join(f"{s}[{v['priority']}]" + (f"<-{'+'.join(v['depends_on'])}" if v["depends_on"] else "")
                                      for s, v in rec["topology"].items())
                     print(f"[{rec['tick']:4d}] topology changed: {svcs} -> network rebuilt, no retraining", flush=True)
+                    if rec.get("settling"):
+                        print(f"       new, watching for 60 s to learn its normal range: {', '.join(rec['settling'])}", flush=True)
+                for s in rec.get("baseline_learned") or []:
+                    print(f"[{rec['tick']:4d}] learned what normal looks like for {s}; it is now managed", flush=True)
                 print(f"[{rec['tick']:4d}] top={top} -> {act}"
                       f"{' (dry-run)' if a.dry_run and ch['action'] != 'noop' else ''}"
                       f"  gt={rec['ground_truth_fault']}", flush=True)

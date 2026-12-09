@@ -51,6 +51,7 @@ class MEUPlanner:
         # (never-seen bad_config: restart postgres on p=0.15, then redeploy webapp at EU 3.3 sits blocked).
         self.cooldown_override = cooldown_override
         self.last_target: str | None = None
+        self.settling: set[str] = set()                # newly discovered services: observe only
         self.throttle_cpus, self.mitigated_factor = throttle_cpus, mitigated_factor
         self.fail_discount = fail_discount
         # Failure evidence expires (60 ticks = 5 min, long enough to try ~4 fixes in turn): otherwise a misjudged outcome keeps the
@@ -190,6 +191,8 @@ class MEUPlanner:
     def allowed(self, action: str, target: str | None, tick: int, eu: float | None = None) -> bool:
         if action == "noop":
             return True
+        if target in self.settling:
+            return False
         # strictly longer than the evidence window: an action is never repeated before its
         # outcome has been judged (observe_outcomes judges at target_cooldown + 1 ticks)
         if tick - self.last_any <= self.global_cooldown:

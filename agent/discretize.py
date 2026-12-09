@@ -22,6 +22,9 @@ NBINS = 5
 class Discretizer:
     def __init__(self):
         self.th: dict[str, tuple[float, float, float]] = {}   # feature -> (low, high, very_high)
+        # features that never reported while a new service settled in: for that service a
+        # missing value is normal, not evidence (e.g. an idle container with no disk reads)
+        self.absent_ok: set[str] = set()
 
     def fit(self, healthy: pd.DataFrame, anomalous: pd.DataFrame, features: list[str]) -> "Discretizer":
         for f in features:
@@ -29,15 +32,32 @@ class Discretizer:
             a = anomalous[f].dropna().to_numpy(dtype=float) if f in anomalous else np.array([])
             if len(h) == 0:
                 continue
-            q01, q995 = np.quantile(h, 0.01), np.quantile(h, 0.995)
-            spread = max(np.quantile(h, 0.75) - np.quantile(h, 0.25), 1e-9)
-            low = q01 * 0.5 if q01 > 0 else -math.inf
-            high = max(q995 * 1.5, q995 + 2 * spread, 1e-9)
-            above = a[a > high]
-            vhigh = float(np.median(above)) if len(above) >= 5 else high * 4
-            vhigh = max(vhigh, high * 1.5)
-            self.th[f] = (float(low), float(high), float(vhigh))
+            self.th[f] = self._rule(h, a)
         return self
+
+    @staticmethod
+    def _rule(h: np.ndarray, a: np.ndarray) -> tuple[float, float, float]:
+        q01, q995 = np.quantile(h, 0.01), np.quantile(h, 0.995)
+        spread = max(np.quantile(h, 0.75) - np.quantile(h, 0.25), 1e-9)
+        low = q01 * 0.5 if q01 > 0 else -math.inf
+        high = max(q995 * 1.5, q995 + 2 * spread, 1e-9)
+        above = a[a > high]
+        vhigh = float(np.median(above)) if len(above) >= 5 else high * 4
+        return float(low), float(high), float(max(vhigh, high * 1.5))
+
+    def fit_online(self, samples: dict[str, list]) -> list[str]:
+        """Thresholds for a newly discovered service from what it looked like while settling in
+        (assumed healthy). A few ticks is a thin sample, so the healthy rule's margins apply."""
+        learned = []
+        for f, vals in samples.items():
+            h = np.array([float(v) for v in vals
+                          if v is not None and not (isinstance(v, float) and math.isnan(v))])
+            if len(h) == 0:
+                self.absent_ok.add(f)
+                continue
+            self.th[f] = self._rule(h, np.array([]))
+            learned.append(f)
+        return learned
 
     def thresholds(self, feature: str, ftype: str | None = None):
         if feature in self.th:
@@ -50,7 +70,7 @@ class Discretizer:
 
     def bin(self, feature: str, value, ftype: str | None = None) -> int:
         if value is None or (isinstance(value, float) and math.isnan(value)):
-            return MISSING
+            return NORMAL if feature in self.absent_ok else MISSING
         t = self.thresholds(feature, ftype)
         if t is None:
             return NORMAL
