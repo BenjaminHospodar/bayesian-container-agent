@@ -1,0 +1,15 @@
+# Live demo: a brand-new labelled service the agent has never seen or trained on.
+# Started by `demo/demo.sh onboard`, removed by `demo/demo.sh cleanup`:
+#   docker compose -f docker-compose.yml -f demo/onboard.yml up -d --no-deps sessions
+# The agent finds it from its labels on the next tick and rebuilds its Bayesian
+# network around it, using the pooled (feature-type) CPT templates as its tables.
+services:
+  sessions:
+    image: redis:7-alpine           # already on the LXC, so no pull during the demo
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: "no"
+    cpus: 0.25
+    mem_limit: 64m
+    labels:
+      selfheal.managed: "true"
+      selfheal.priority: low

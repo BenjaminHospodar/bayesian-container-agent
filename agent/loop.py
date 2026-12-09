@@ -135,9 +135,15 @@ def main():
                 ch = rec["chosen_action"]
                 act = "noop" if ch["action"] == "noop" else f"{ch['action']}:{ch['target']}"
                 top = rec["posteriors"]["top"][0] if "posteriors" in rec else rec.get("rationale")
+                if rec.get("topology"):                # a service appeared or left: show the new graph
+                    svcs = ", ".join(f"{s}[{v['priority']}]" + (f"<-{'+'.join(v['depends_on'])}" if v["depends_on"] else "")
+                                     for s, v in rec["topology"].items())
+                    print(f"[{rec['tick']:4d}] topology changed: {svcs} -> network rebuilt, no retraining", flush=True)
                 print(f"[{rec['tick']:4d}] top={top} -> {act}"
                       f"{' (dry-run)' if a.dry_run and ch['action'] != 'noop' else ''}"
                       f"  gt={rec['ground_truth_fault']}", flush=True)
+                if ch["action"] != "noop":             # say why, so a live audience can follow
+                    print(f"       why: {rec['rationale']}", flush=True)
             n += 1
             time.sleep(max(0.0, a.interval - (time.time() - t0)))
     except KeyboardInterrupt:
