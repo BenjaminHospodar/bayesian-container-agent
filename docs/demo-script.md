@@ -142,7 +142,7 @@ After the demo, in pane B: `demo/demo.sh cleanup`. Stop the agent with Ctrl-C in
 | An extra action after a fix | Say what it is: the agent judges each fix 30 s later, and lingering symptoms can make a fix look failed. It is the trade-off we discuss in the report. |
 | Scenario 4: no `watching for 60 s` line, or it restarts `sessions` before the crash | Present onboarding as detection only: point at the `topology changed … no retraining` line, explain that the agent needs a minute to learn a new service's normal range, and skip `kill-new`. |
 | The stack is in a bad state | Ctrl-C the agent, `demo/demo.sh cleanup`, restart the agent, skip to the next scenario. |
-| No network access to the LXC | Run the simulator on the laptop: `.venv/bin/python -m simulator.run --fault hang:redis`, and show the live timelines in `report/figures/`. |
+| No network access to the LXC | Run the simulator on the laptop: `.venv/bin/python -m simulator.run --fault hang:redis`, and show the live timelines from the report repo (`BenjaminHospodar/comp3106-report`, `figures/`). |
 
 ## Rehearsal log (Dec 8, 2026)
 

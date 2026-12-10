@@ -8,10 +8,10 @@ name: Deploy infra
 on:
   push:
     branches: [main]
-    # Report, docs and committed result files never affect the live stack, so pushing
-    # them must not redeploy it (e.g. a report fix mid-demo or mid-collection run).
+    # Docs and committed result files never affect the live stack, so pushing
+    # them must not redeploy it (e.g. a docs tweak mid-demo or mid-collection run).
+    # LaTeX report lives in BenjaminHospodar/comp3106-report (separate repo).
     paths-ignore:
-      - "report/**"
       - "docs/**"
       - "experiments/results/**"
       - "**/*.md"

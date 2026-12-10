@@ -21,7 +21,7 @@ Autonomous self-healing infrastructure agent for multi-container self-hosted mic
 
 ## 2. Repository & LXC Deployment Layout
 
-The repo is flat: the Docker testbed and the agent code sit side by side at the root. A push to `main` runs `.github/workflows/deploy-infra.yml` on the LXC's self-hosted runner, which rsyncs the whole repo to `/opt/selfheal` (keeping `.env`, `media/`, `faults/{logs,data,state}/`, `.venv` and `runs/`) and runs `docker compose up -d --build`. Pushes that only touch `report/`, `docs/`, `experiments/results/` or `*.md` files do not deploy.
+The repo is flat: the Docker testbed and the agent code sit side by side at the root. A push to `main` runs `.github/workflows/deploy-infra.yml` on the LXC's self-hosted runner, which rsyncs the whole repo to `/opt/selfheal` (keeping `.env`, `media/`, `faults/{logs,data,state}/`, `.venv` and `runs/`) and runs `docker compose up -d --build`. Pushes that only touch `docs/`, `experiments/results/` or `*.md` files do not deploy. The LaTeX final report lives in a separate private repo: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report).
 
 ```text
 bayesian-container-agent/          # = /opt/selfheal on the LXC (10.0.0.224)
@@ -44,9 +44,10 @@ bayesian-container-agent/          # = /opt/selfheal on the LXC (10.0.0.224)
 ├── baselines/                     # docker_restart, threshold_rules, random_policy
 ├── experiments/                   # CV, LOFO, policy comparison, live scoring, plots; results/ = committed summaries
 ├── tests/                         # pytest suite
-├── docs/                          # Build plan, team stories; archive/ = superseded plans
-└── report/                        # LaTeX report (main.tex -> main.pdf)
+└── docs/                          # Build plan, team stories; archive/ = superseded plans
 ```
+
+LaTeX final report: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report) (not in this tree).
 
 ---
 
