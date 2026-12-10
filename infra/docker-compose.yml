@@ -100,7 +100,7 @@ services:
       - jellyfin-config:/config
       - jellyfin-cache:/cache
       # Media: a local dir, or an NFS mount on the LXC (for the stale-NFS fault)
-      - ${MEDIA_DIR:-./media}:/media:ro
+      - ${MEDIA_DIR:-../media}:/media:ro
     networks: [monitoring]
     cpus: 2.0          # agent throttles this down with `docker update --cpus`
     mem_limit: 1g

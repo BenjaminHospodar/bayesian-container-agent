@@ -14,7 +14,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 INJ=./faults/inject.py
-DC=(docker compose -f docker-compose.yml -f demo/onboard.yml)
+DC=(docker compose --project-directory infra -f infra/docker-compose.yml -f demo/onboard.yml)
 
 case "${1:-}" in
   preflight)
