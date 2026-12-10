@@ -1,4 +1,6 @@
-# Host-side agent / simulator / experiments (Python 3.12 .venv, outside docker-compose)
+# Host-side agent / simulator / experiments (Python 3.12 .venv, outside compose).
+# Prefer an editable install so `python -m agent.loop` resolves packages under src/:
+#   python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 numpy>=2.1
 pandas>=2.2
 matplotlib>=3.9

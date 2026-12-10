@@ -211,16 +211,16 @@ discretize the features and fit the Bayesian network.
 
 ## 6. The agent (BN diagnosis + MEU remediation)
 
-Design: [`AGENTS.md`](AGENTS.md). Code: `agent/` (discovery, features, discretizer, Bayesian
-network + forward filter, MEU planner, live observer/actuators, loop), `simulator/`, `baselines/`,
-`experiments/`, `tests/`. Runs from a host-side Python 3.12 `.venv`, **outside**
-`infra/docker-compose.yml`.
+Design: [`AGENTS.md`](AGENTS.md). Code under `src/`: `agent/` (discovery, features, discretizer,
+Bayesian network + forward filter, MEU planner, live observer/actuators, loop), `simulator/`,
+`baselines/`, `experiments/`. Tests in `tests/`. Runs from a host-side Python 3.12 `.venv`,
+**outside** `infra/docker-compose.yml`.
 
 ```bash
-python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/pytest -q                                   # unit + simulator tests
+python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest                                      # unit + simulator tests
 
-.venv/bin/python -m experiments.fit_cpts              # steps.csv -> agent/artifacts/model.json
+.venv/bin/python -m experiments.fit_cpts              # steps.csv -> src/agent/artifacts/model.json
 .venv/bin/python -m experiments.diagnosis_cv          # 5-fold-by-episode accuracy + confusion matrix
 .venv/bin/python -m experiments.lofo                  # leave-one-fault-type-out
 .venv/bin/python -m experiments.run_policies --seeds 0 1 2 3 4   # BN+MEU vs 3 baselines (sim)
@@ -228,7 +228,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m experiments.plots timeline runs/sim.jsonl --out timeline.png
 ```
 
-Results (tables + figures) land in `experiments/results/<experiment>/`.
+Results (tables + figures) land in `src/experiments/results/<experiment>/`.
 
 **Live.** On the LXC (`cd /opt/selfheal`), with `RESTART_POLICY=no`:
 

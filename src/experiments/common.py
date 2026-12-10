@@ -13,9 +13,9 @@ from agent.bn_diagnosis import BNDiagnosis
 from agent.data import TRAIN_TOPOLOGY, load_steps
 from agent.discovery import from_labels
 
-ROOT = Path(__file__).resolve().parent.parent
-RUNS = ROOT / "runs"
-RESULTS = ROOT / "experiments" / "results"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+RUNS = REPO_ROOT / "runs"
+RESULTS = Path(__file__).resolve().parent / "results"
 
 DEFAULTS = {"temper": 3.0, "alpha": 1.0, "pool_alpha": 5.0, "phases": ("pre", "onset", "fault"),
             "p_stay": 0.9}
