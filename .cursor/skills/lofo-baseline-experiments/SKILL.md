@@ -21,9 +21,12 @@ src/baselines/
   common.py             # shared anomaly detect + action types
 src/experiments/
   lofo.py               # leave-one-fault-type-out
-  run_benchmarks.py     # seeded BN+MEU vs 3 baselines
-  metrics.py            # MTTR, accuracy, unnecessary actions, downtime
+  run_policies.py       # seeded BN+MEU vs baselines (sim)
+  live_report.py        # score a live inject.py run (MTTR, downtime, …)
+  live_compare.py       # overnight multi-policy mean ± std
+  diagnosis_cv.py       # episode-fold CV + confusion
   plots.py              # confusion matrices, timelines, sim-vs-real
+  fit_cpts.py           # steps.csv → src/agent/artifacts/model.json
   __init__.py
 ```
 
@@ -36,12 +39,13 @@ src/experiments/
 ## Baseline 1 — `docker_restart`
 
 ```bash
-cd /opt/selfheal   # or repo root on LXC
+cd /opt/selfheal/infra
 RESTART_POLICY=unless-stopped docker compose up -d
+cd /opt/selfheal
 ./faults/inject.py run --seed 42 --episodes 30 --duration 120
 # ALWAYS restore:
-RESTART_POLICY=no docker compose up -d
-./faults/inject.py reset
+cd /opt/selfheal/infra && RESTART_POLICY=no docker compose up -d
+cd /opt/selfheal && ./faults/inject.py reset
 ```
 
 No external agent. Parse `faults/logs/episodes.jsonl` for MTTR/downtime.
@@ -69,7 +73,7 @@ When anomaly detected, sample uniformly from valid actions for managed targets (
 .venv/bin/python -m experiments.lofo --steps artifacts/sim/steps.csv --alpha 1.0 --out src/experiments/results/lofo/
 ```
 
-## Required metrics (`experiments/metrics.py`)
+## Required metrics (computed in `live_report.py` / `run_policies.py` / `live_compare.py`)
 
 | Metric | Definition |
 |---|---|
@@ -83,7 +87,7 @@ Also produce qualitative timelines: metrics + posterior mass + action markers fr
 ## Sim-to-real
 
 Same BN+MEU checkpoint:
-1. Evaluate in `simulator/` (in-distribution).
+1. Evaluate in `src/simulator/` (in-distribution).
 2. Evaluate on live LXC via `inject.py run` + agent loop.
 3. Table: scenario family (single-fault, contention, bad_deploy, onboard, compound) × environment.
 

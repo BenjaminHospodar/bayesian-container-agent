@@ -63,5 +63,16 @@ jobs:
           if [ -f /opt/selfheal/.env ] && [ ! -f /opt/selfheal/infra/.env ]; then
             mv /opt/selfheal/.env /opt/selfheal/infra/.env
           fi
+          # Pre-infra / pre-src layout leftovers: rsync --delete will not remove a
+          # directory that still holds excluded junk (e.g. __pycache__), so purge the
+          # old root package/testbed dirs that now live under src/ or infra/.
+          for d in agent baselines experiments simulator webapp grafana prometheus; do
+            rm -rf "/opt/selfheal/$d"
+          done
+          # Re-link the host editable install after package moves (no network deps).
+          # Deploy does not own creating .venv; only refreshes an existing one.
+          if [ -x /opt/selfheal/.venv/bin/pip ]; then
+            /opt/selfheal/.venv/bin/pip install -e /opt/selfheal --no-deps -q
+          fi
           cd /opt/selfheal/infra
           docker compose up -d --build

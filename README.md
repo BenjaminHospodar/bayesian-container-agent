@@ -131,7 +131,7 @@ cd /opt/selfheal
 
 `traffic_spike` and `jellyfin_stream` are **legitimate load** (`legit: true` in the logs,
 `legit_load=1` in the CSVs): nothing is broken, so disruptive actions should be scored as harmful.
-`jellyfin_stream` needs `JELLYFIN_API_KEY` in `.env` (Jellyfin → Dashboard → API Keys).
+`jellyfin_stream` needs `JELLYFIN_API_KEY` in `infra/.env` (Jellyfin → Dashboard → API Keys).
 
 `reset` also rebuilds the webapp's `visits` table at a fixed 1.8M rows (`VISITS_BASELINE_ROWS`,
 ~1.4 s). Every request runs `SELECT count(*)` on it, so its size sets the healthy latency: left

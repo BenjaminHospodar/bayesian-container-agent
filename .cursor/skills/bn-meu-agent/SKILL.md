@@ -79,7 +79,7 @@ Prefer soft fixes when EU is close.
 - `docker restart selfheal-<svc>-1`
 - `docker update --cpus 0.5 selfheal-jellyfin-1` (+ unthrottle later)
 - `docker exec … redis-cli FLUSHALL`
-- `WEBAPP_TAG=v1 docker compose up -d --no-deps webapp`
+- `(cd infra && WEBAPP_TAG=v1 docker compose up -d --no-deps webapp)`
 - Always resolve target via discovery, never hardcode except as test fixtures.
 
 ### 6. Audit log (required for demo/report)
