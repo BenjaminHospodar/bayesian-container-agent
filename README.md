@@ -240,3 +240,14 @@ base file + `.env`, i.e. `WEBAPP_TAG=v1`), `reconnect_network`, `flush_cache`,
 ## 7. Live demo walkthrough
 
 On `root@10.0.0.224` with Grafana dashboard **Self-Healing Testbed** open:
+
+## 7. Live demo walkthrough
+
+On `root@10.0.0.224` with Grafana dashboard **Self-Healing Testbed** open:
+
+1. **Upstream fault** — e.g. `./faults/inject.py inject memory_leak -t postgres`. Webapp shows latency/5xx; watch posteriors point at postgres, then recovery without restarting webapp.
+2. **Host contention** — `./faults/inject.py inject jellyfin_stream -p mode=transcode`. Throttle jellyfin so webapp stays responsive.
+3. **Bad deploy** — `./faults/inject.py inject bad_deploy`. Roll back with `WEBAPP_TAG=v1 docker compose up -d --no-deps webapp` (a plain restart keeps the bad image).
+4. **Legit load** (optional) — `traffic_spike`; the policy should mostly wait (`noop`).
+
+Before the demo: `RESTART_POLICY=no`, `./faults/inject.py reset`, start with `.venv/bin/python -m agent.loop --dry-run`, then run live. Audits land in `runs/agent-*.jsonl`; per-episode timelines: `.venv/bin/python -m experiments.live_report`.
