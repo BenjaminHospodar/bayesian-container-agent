@@ -564,10 +564,10 @@ naive monitoring and naive self-healing fall short).
 
 ### Where things live
 
-Code is in the repo at `final-project/infra/`, deployed to `/opt/selfheal/` on the LXC.
+Code lives at the repo root and is deployed to `/opt/selfheal/` on the LXC.
 
 ```
-infra/
+bayesian-container-agent/       (= /opt/selfheal on the LXC)
 ├── docker-compose.yml          the whole stack: 4 managed services + monitoring + loadgen
 ├── .env.example                template for .env (passwords, RESTART_POLICY, WEBAPP_TAG)
 ├── README.md                   setup + reference
@@ -578,12 +578,14 @@ infra/
 │   ├── provisioning/           auto-connects Prometheus + loads dashboards on startup
 │   ├── dashboards/             the dashboard JSON files
 │   └── gen_dashboard.py        generates the Self-Healing Testbed dashboard JSON
-└── faults/
-    ├── inject.py               fault injector + scenario runner
-    ├── collect.py              episodes → training CSVs
-    ├── Dockerfile              helper image (tc + curl) for sidecar faults
-    ├── logs/                   (on the LXC) injections.jsonl, episodes.jsonl, raw/<episode>/*.log
-    └── data/                   (on the LXC) steps.csv, episodes.csv
+├── faults/
+│   ├── inject.py               fault injector + scenario runner
+│   ├── collect.py              episodes → training CSVs
+│   ├── Dockerfile              helper image (tc + curl) for sidecar faults
+│   ├── logs/                   (on the LXC) injections.jsonl, episodes.jsonl, raw/<episode>/*.log
+│   └── data/                   steps.csv, episodes.csv (committed sample + LXC refreshes)
+├── agent/, simulator/, baselines/, experiments/, tests/
+└── demo/                       live demo driver + narrative script
 ```
 
 ### Commands (run on the LXC, in `/opt/selfheal`)

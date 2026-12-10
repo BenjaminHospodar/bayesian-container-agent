@@ -30,7 +30,7 @@ Before concluding any code change:
 - **`faults/collect.py`** turns episodes + Prometheus + saved container logs into `faults/data/steps.csv` / `episodes.csv` (README §5).
 - `faults/logs/`, `faults/data/`, `faults/state/` exist only on the LXC (gitignored, excluded from the deploy rsync). Never delete them; check `pgrep -af 'inject\.py run'` before touching the stack, since collection runs take hours.
 - A bad deploy is the `selfheal-webapp:v2` image (regression baked in at build time), not an env var; roll back with `WEBAPP_TAG=v1 docker compose up -d --no-deps webapp`.
-- Pushing to `main` redeploys the LXC via `.github/workflows/deploy-infra.yml` (self-hosted runner, user `ghrunner`, which must own `/opt/selfheal`), except pushes that only touch `docs/`, `experiments/results/` or `*.md`. The LaTeX report is in [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report), not this repo.
+- Pushing to `main` redeploys the LXC via `.github/workflows/deploy-infra.yml` (self-hosted runner, user `ghrunner`, which must own `/opt/selfheal`), except pushes that only touch `experiments/results/` or `*.md`. The LaTeX report is in [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report), not this repo.
 
 ### Implementation Priorities for Claude Code
 - Keep simulator (`simulator/`) and live Docker (`agent/observers/`, `agent/actuators/`) behind a shared environment/adapter interface so the **exact same `BNDiagnosis` and `MEUPlanner` code** runs in thousands of offline episodes and on live containers (enabling clean sim-to-real evaluation).

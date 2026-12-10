@@ -1,15 +1,15 @@
 ---
-description: Core COMP 3106 self-healing agent architecture (final-project/), BN + MEU methods, and rubric requirements
+description: Core COMP 3106 self-healing agent architecture, BN + MEU methods, and rubric requirements
 alwaysApply: true
 ---
 
 # COMP 3106 Self-Healing Agent — Core Standards
 
-Canonical repo: `https://github.com/shamounY/comp3106` under `final-project/` (`final-project/infra/` is deployed on the LXC at `/opt/selfheal`). Read `AGENTS.md` for full architecture, PromQL queries, and validation specs.
+Canonical repo: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (flat layout at the repo root; deployed on the LXC at `/opt/selfheal`). Read `AGENTS.md` for full architecture, PromQL queries, and validation specs. LaTeX report: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report) (separate repo).
 
 ## Architecture Guardrails
-- **Scope**: Keep all COMP 3106 project code inside `final-project/` (`infra/`, `agent/`, `simulator/`, `faults/`, `baselines/`, `experiments/`, `tests/`). Do not alter other course assignment directories/branches in `comp3106`.
-- **Host-side agent only**: Run the Python agent on the LXC host `.venv`, **never** inside `infra/docker-compose.yml` where stack remediation can kill it.
+- **Scope**: Keep project code at this repo root (`agent/`, `simulator/`, `faults/`, `baselines/`, `experiments/`, `tests/`, compose + observability). Do not nest under a second `infra/` or `final-project/` path.
+- **Host-side agent only**: Run the Python agent on the LXC host `.venv`, **never** inside `docker-compose.yml` where stack remediation can kill it.
 - **Dynamic topology**: Discover services, priorities (`high` | `low`), and dependency edges (`selfheal.depends_on`) via Docker labels (`selfheal.managed=true`). Never hardcode container lists so newly added microservices onboard automatically.
 - **Protected containers**: Never restart, throttle, or kill observability/traffic services (`prometheus`, `grafana`, `cadvisor`, `*-exporter`, `loadgen`).
 - **Baseline isolation**: Keep `RESTART_POLICY=no` during agent runs; only set `RESTART_POLICY=unless-stopped` for Baseline 1 benchmarks, and always restore clean stack state afterward.
@@ -21,4 +21,4 @@ Canonical repo: `https://github.com/shamounY/comp3106` under `final-project/` (`
   - **Leave-One-Fault-Type-Out (LOFO)** cross-validation with per-fault accuracy & confusion matrices.
   - **Seeded benchmarks** vs. 3 baselines (`docker_restart`, `threshold_rules`, `random_policy`) + **sim-to-real** comparison.
   - **Metrics (mean ± std across seeds)**: MTTR, root-cause accuracy, unnecessary actions/incident, total downtime, plus qualitative belief/utility incident timelines.
-  - **Git hygiene**: Regular weekly atomic commits to `shamounY/comp3106` (`final-project/`) by both Benjamin Hospodar and Shamoun Yousuf; never commit `.env` or `media/`.
+  - **Git hygiene**: Regular weekly atomic commits to `BenjaminHospodar/bayesian-container-agent` by both Benjamin Hospodar and Shamoun Yousuf; never commit `.env` or `media/`.

@@ -1,4 +1,4 @@
-"""Maximum-expected-utility action selection (docs/agent-build-plan.md §E).
+"""Maximum-expected-utility action selection (see AGENTS.md §3.B).
 
 EU(a, s) = Σ_h b(h) Σ_{(s,c) ∈ h} P(resolve | c, a) · Harm(s, c)        (benefit)
            − Cost(a, priority(s))                                          (direct cost)

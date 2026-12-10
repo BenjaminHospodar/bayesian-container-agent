@@ -1,10 +1,10 @@
 ---
-description: Docker Compose testbed (final-project/infra), container label contract, Prometheus/Grafana observability, and secret safety
+description: Docker Compose testbed, container label contract, Prometheus/Grafana observability, and secret safety
 globs: "**/docker-compose*.yml,**/prometheus/**,**/grafana/**,**/webapp/**"
 alwaysApply: false
 ---
 
-# Docker Testbed & Observability Conventions (`final-project/infra` / `/opt/selfheal`)
+# Docker Testbed & Observability Conventions (repo root / `/opt/selfheal`)
 
 - **`selfheal.*` Label Contract**: Every managed service in `docker-compose.yml` must declare `selfheal.managed: "true"`, `selfheal.priority: high|low`, and optional `selfheal.depends_on: svcA,svcB`. Unmanaged services (`prometheus`, `grafana`, `cadvisor`, `*-exporter`, `loadgen`) must **omit** `selfheal.managed` so the agent ignores them.
 - **Restart Policy Toggle**: Preserve `restart: ${RESTART_POLICY:-no}` on managed services via the `x-managed-restart` YAML anchor (`no` when testing the AI agent; `unless-stopped` only during Baseline 1 runs).

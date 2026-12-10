@@ -1,4 +1,4 @@
-"""Bayesian-network root-cause diagnosis (docs/agent-build-plan.md §B–D).
+"""Bayesian-network root-cause diagnosis (see AGENTS.md §3.A).
 
 Structure
   * one hidden cause node C_s per managed service (states from the training labels + `unknown`)

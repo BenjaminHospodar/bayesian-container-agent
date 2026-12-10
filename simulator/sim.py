@@ -1,4 +1,4 @@
-"""Seeded simulator that replays *real* evidence (docs/agent-build-plan.md §G).
+"""Seeded simulator that replays *real* evidence (see AGENTS.md §3, simulator/).
 
 Each episode:
   1. picks a real episode's fault set (same mix as `inject.py run`), with a seeded RNG

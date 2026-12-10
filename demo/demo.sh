@@ -1,5 +1,5 @@
 #!/bin/bash
-# Live demo driver. Run on the LXC as root from /opt/selfheal. Script: docs/demo-script.md.
+# Live demo driver. Run on the LXC as root from /opt/selfheal. Script: demo/demo-script.md.
 #
 #   demo/demo.sh preflight   clean stack, pre-build the v2 image, check nothing else is running
 #   demo/demo.sh agent       start the BN+MEU agent in the foreground (pane A)

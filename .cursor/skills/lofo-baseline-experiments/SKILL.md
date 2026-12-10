@@ -4,12 +4,12 @@ description: >-
   Implements Leave-One-Fault-Type-Out (LOFO) evaluation, three required
   baselines, and seeded metric aggregation for COMP 3106 bayesian-container-agent.
   Use when creating baselines/, experiments/, confusion matrices, MTTR tables,
-  sim-to-real comparisons, or report/demo quantitative figures.
+  sim-to-real comparisons, or report/demo quantitative figures (comp3106-report).
 ---
 
 # LOFO + Baseline Experiments
 
-Canonical validation: [`AGENTS.md`](../../../AGENTS.md) §5. Plan: [`docs/archive/implementation-plan.md`](../../../docs/archive/implementation-plan.md). Fault runner: [`faults/inject.py`](../../../faults/inject.py) `run`.
+Canonical validation: [`AGENTS.md`](../../../AGENTS.md) §5. Fault runner: [`faults/inject.py`](../../../faults/inject.py) `run`.
 
 ## Layout
 

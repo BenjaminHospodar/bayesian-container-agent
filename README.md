@@ -208,10 +208,10 @@ discretize the features and fit the Bayesian network.
 
 ## 6. The agent (BN diagnosis + MEU remediation)
 
-Design: [`docs/agent-build-plan.md`](docs/agent-build-plan.md). Code: `agent/` (discovery, features,
-discretizer, Bayesian network + forward filter, MEU planner, live observer/actuators, loop),
-`simulator/`, `baselines/`, `experiments/`, `tests/`. Runs from a host-side Python 3.12 `.venv`,
-**outside** `docker-compose.yml`.
+Design: [`AGENTS.md`](AGENTS.md). Code: `agent/` (discovery, features, discretizer, Bayesian
+network + forward filter, MEU planner, live observer/actuators, loop), `simulator/`, `baselines/`,
+`experiments/`, `tests/`. Runs from a host-side Python 3.12 `.venv`, **outside**
+`docker-compose.yml`.
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt

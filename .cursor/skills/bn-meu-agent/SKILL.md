@@ -10,7 +10,7 @@ description: >-
 
 # BN + MEU Agent Build
 
-Canonical spec: repo-root [`AGENTS.md`](../../../AGENTS.md). Plan: [`docs/archive/implementation-plan.md`](../../../docs/archive/implementation-plan.md). Do **not** put the agent inside `docker-compose.yml`.
+Canonical spec: repo-root [`AGENTS.md`](../../../AGENTS.md). Do **not** put the agent inside `docker-compose.yml`.
 
 ## Layout (create if missing)
 
