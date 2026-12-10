@@ -1,6 +1,6 @@
 """Report / demo figures from experiment artifacts.
 
-    python -m experiments.plots timeline runs/agent-….jsonl --out experiments/results/timeline.png
+    python -m experiments.plots timeline runs/agent-….jsonl --out src/experiments/results/timeline.png
 """
 
 from __future__ import annotations

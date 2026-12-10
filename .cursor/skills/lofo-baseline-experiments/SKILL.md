@@ -3,7 +3,7 @@ name: lofo-baseline-experiments
 description: >-
   Implements Leave-One-Fault-Type-Out (LOFO) evaluation, three required
   baselines, and seeded metric aggregation for COMP 3106 bayesian-container-agent.
-  Use when creating baselines/, experiments/, confusion matrices, MTTR tables,
+  Use when creating src/baselines/, src/experiments/, confusion matrices, MTTR tables,
   sim-to-real comparisons, or report/demo quantitative figures (comp3106-report).
 ---
 
@@ -14,12 +14,12 @@ Canonical validation: [`AGENTS.md`](../../../AGENTS.md) §5. Fault runner: [`fau
 ## Layout
 
 ```text
-baselines/
+src/baselines/
   docker_restart.py     # Baseline 1 — native restart policy, no agent
   threshold_rules.py    # Baseline 2 — static thresholds → restart
   random_policy.py      # Baseline 3 — uniform random valid action
   common.py             # shared anomaly detect + action types
-experiments/
+src/experiments/
   lofo.py               # leave-one-fault-type-out
   run_benchmarks.py     # seeded BN+MEU vs 3 baselines
   metrics.py            # MTTR, accuracy, unnecessary actions, downtime
@@ -31,7 +31,7 @@ experiments/
 
 - Every script takes `--seed` (and preferably a seed list). Use `random.Random(seed)` / `np.random.default_rng(seed)`.
 - Live scenarios: same `faults/inject.py run --seed N --episodes K …` for every agent.
-- Report **mean ± std** across seeds. Write JSON/CSV under `artifacts/` (raw gitignored) and commit summary tables/figures under `experiments/results/` if small.
+- Report **mean ± std** across seeds. Write JSON/CSV under `artifacts/` (raw gitignored) and commit summary tables/figures under `src/experiments/results/` if small.
 
 ## Baseline 1 — `docker_restart`
 
@@ -66,7 +66,7 @@ When anomaly detected, sample uniformly from valid actions for managed targets (
 4. First validate on simulator ground truth; then live traces.
 
 ```bash
-.venv/bin/python -m experiments.lofo --steps artifacts/sim/steps.csv --alpha 1.0 --out experiments/results/lofo/
+.venv/bin/python -m experiments.lofo --steps artifacts/sim/steps.csv --alpha 1.0 --out src/experiments/results/lofo/
 ```
 
 ## Required metrics (`experiments/metrics.py`)

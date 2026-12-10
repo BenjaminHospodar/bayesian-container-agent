@@ -36,6 +36,7 @@ case "${1:-}" in
     ;;
   agent)
     mkdir -p runs
+    export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}src:."
     exec .venv/bin/python -m agent.loop --audit "runs/demo-$(date +%Y%m%dT%H%M%S).jsonl"
     ;;
   upstream) $INJ inject hang -t redis ;;

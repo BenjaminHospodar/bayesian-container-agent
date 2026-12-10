@@ -5,10 +5,10 @@ alwaysApply: true
 
 # COMP 3106 Self-Healing Agent — Core Standards
 
-Canonical repo: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (testbed under `infra/`; agent packages at repo root; deployed on the LXC at `/opt/selfheal`). Read `AGENTS.md` for full architecture, PromQL queries, and validation specs. LaTeX report: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report) (separate repo). No `/apps` tree — one custom service (`infra/webapp`), not a multi-app monorepo.
+Canonical repo: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (testbed under `infra/`; Python packages under `src/`; deployed on the LXC at `/opt/selfheal`). Read `AGENTS.md` for full architecture, PromQL queries, and validation specs. LaTeX report: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report) (separate repo). No `/apps` tree — one custom service (`infra/webapp`), not a multi-app monorepo.
 
 ## Architecture Guardrails
-- **Scope**: Keep top-level packages at the repo root (`agent/`, `simulator/`, `faults/`, `baselines/`, `experiments/`, `tests/`, `demo/`) and the Compose testbed under `infra/` (`docker-compose.yml`, `webapp/`, `prometheus/`, `grafana/`). Do not reintroduce a nested `final-project/` path or an `apps/` folder.
+- **Scope**: Keep importable packages under `src/` (`agent/`, `simulator/`, `baselines/`, `experiments/`); keep `faults/`, `demo/`, and `tests/` at the repo root; keep the Compose testbed under `infra/`. Do not reintroduce a nested `final-project/` path or an `apps/` folder.
 - **Host-side agent only**: Run the Python agent on the LXC host `.venv`, **never** inside `infra/docker-compose.yml` where stack remediation can kill it.
 - **Dynamic topology**: Discover services, priorities (`high` | `low`), and dependency edges (`selfheal.depends_on`) via Docker labels (`selfheal.managed=true`). Never hardcode container lists so newly added microservices onboard automatically.
 - **Protected containers**: Never restart, throttle, or kill observability/traffic services (`prometheus`, `grafana`, `cadvisor`, `*-exporter`, `loadgen`).

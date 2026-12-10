@@ -1,6 +1,6 @@
 """Fit the BN on all of faults/data/steps.csv and write the model the live agent loads.
 
-    python -m experiments.fit_cpts            # -> agent/artifacts/model.json
+    python -m experiments.fit_cpts            # -> src/agent/artifacts/model.json
 """
 
 from __future__ import annotations

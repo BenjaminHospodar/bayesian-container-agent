@@ -2,7 +2,7 @@
 name: cascading-fault-simulator
 description: >-
   Implements the fast Python cascading-fault simulator and CPT parameter
-  learning for COMP 3106 bayesian-container-agent. Use when creating simulator/,
+  learning for COMP 3106 bayesian-container-agent. Use when creating src/simulator/,
   fitting Conditional Probability Tables from synthetic episodes or
   faults/data/*.csv, aligning fault vocab with faults/inject.py, or enabling
   sim-to-real parity with the BN agent.
@@ -21,11 +21,11 @@ Canonical spec: [`AGENTS.md`](../../../AGENTS.md). Live fault catalog: [`faults/
 ## Layout (as built)
 
 ```text
-simulator/
+src/simulator/
   sim.py            # SimBackend: replays real steps.csv rows per hidden state; SIM_EFFECT action mechanics
   runner.py         # run_episode + scoring (MTTR, downtime, unnecessary actions, RCA)
   run.py            # CLI: replay one scenario with any policy, JSONL audit
-experiments/fit_cpts.py   # steps.csv -> agent/artifacts/model.json
+src/experiments/fit_cpts.py   # steps.csv -> src/agent/artifacts/model.json
 ```
 
 ## EnvironmentBackend (shared with live agent)
@@ -77,7 +77,7 @@ CPTs are fit from the **real** labelled data (`faults/data/steps.csv`), not from
 and applies action effects (`SIM_EFFECT`) for policy evaluation.
 
 ```bash
-.venv/bin/python -m experiments.fit_cpts          # -> agent/artifacts/model.json (alpha, temper in experiments/common.py)
+.venv/bin/python -m experiments.fit_cpts          # -> src/agent/artifacts/model.json (alpha, temper in experiments/common.py)
 .venv/bin/python -m experiments.lofo              # LOFO folds drop every episode containing the held-out type
 .venv/bin/python -m experiments.run_policies --seeds 0 1 2 3 4
 ```

@@ -8,8 +8,9 @@ import pandas as pd
 
 from agent.causes import parse_label
 
-ROOT = Path(__file__).resolve().parent.parent
-STEPS_CSV = ROOT / "faults" / "data" / "steps.csv"
+# src/agent/data.py → repo root is parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[2]
+STEPS_CSV = REPO_ROOT / "faults" / "data" / "steps.csv"
 TRAIN_SERVICES = ["jellyfin", "postgres", "redis", "webapp"]
 # Training-time topology = the compose labels the data was collected under.
 TRAIN_TOPOLOGY = [

@@ -17,8 +17,8 @@ from agent.bn_diagnosis import BeliefFilter, BNDiagnosis
 from agent.discretize import BIN_NAMES, NORMAL
 from agent.meu_planner import MEUPlanner
 
-ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_MODEL = ROOT / "agent" / "artifacts" / "model.json"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MODEL = Path(__file__).resolve().parent / "artifacts" / "model.json"
 KEY_METRICS = ["webapp_err_ratio", "webapp_p95_s", "webapp_req_rate", "lxc_cpu_cores"]
 
 
@@ -137,7 +137,7 @@ def main():
     ap.add_argument("--remote", help="user@host: run docker over ssh and read Prometheus on host:9090")
     ap.add_argument("--state-file", default="/opt/selfheal/faults/state/active.json",
                     help="inject.py state, read for ground truth in the audit only")
-    ap.add_argument("--audit", default=str(ROOT / "runs" / f"agent-{time.strftime('%Y%m%dT%H%M%S')}.jsonl"))
+    ap.add_argument("--audit", default=str(REPO_ROOT / "runs" / f"agent-{time.strftime('%Y%m%dT%H%M%S')}.jsonl"))
     ap.add_argument("--interval", type=float, default=5.0)
     ap.add_argument("--ticks", type=int, default=0, help="stop after N ticks (0 = forever)")
     ap.add_argument("--dry-run", action="store_true", help="decide and log, never act")

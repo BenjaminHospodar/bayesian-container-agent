@@ -41,6 +41,6 @@ faults/state/
 
 # Agent / experiment run artifacts (audit logs, per-row outputs). Summaries + figures are committed.
 runs/
-experiments/results/**/rows.csv
-experiments/results/**/episodes.csv
-experiments/results/**/episodes_scored.csv
+src/experiments/results/**/rows.csv
+src/experiments/results/**/episodes.csv
+src/experiments/results/**/episodes_scored.csv

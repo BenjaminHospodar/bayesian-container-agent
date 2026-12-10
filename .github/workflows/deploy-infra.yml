@@ -13,7 +13,7 @@ on:
     # them must not redeploy it (e.g. a README tweak mid-demo or mid-collection run).
     # LaTeX report lives in BenjaminHospodar/comp3106-report (separate repo).
     paths-ignore:
-      - "experiments/results/**"
+      - "src/experiments/results/**"
       - "**/*.md"
   workflow_dispatch:
 

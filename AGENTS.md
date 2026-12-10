@@ -4,7 +4,7 @@ Autonomous self-healing infrastructure agent for multi-container self-hosted mic
 
 - **Course**: COMP 3106 (Introduction to Artificial Intelligence, Fall 2026, Carleton University — Prof. Zinovi Rabinovich)
 - **Team**: Benjamin Hospodar (`101268107`), Shamoun Yousuf (`101257000`)
-- **GitHub Repository**: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (`main` branch; Compose testbed under `infra/`, agent packages at repo root)
+- **GitHub Repository**: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (`main` branch; Compose under `infra/`, Python packages under `src/`)
 - **Live Testbed Host**: Proxmox Debian 13 LXC (`root@10.0.0.224`), where the whole repo is deployed at `/opt/selfheal`
 - **Deadlines**: Live Demo **Dec 7–11, 2026** (20%, 8m demo + 5m Q&A) · GitHub Implementation **Dec 11, 2026** (16%) · Final Report **Dec 11, 2026** (52%, ≤10 pages PDF)
 
@@ -21,7 +21,7 @@ Autonomous self-healing infrastructure agent for multi-container self-hosted mic
 
 ## 2. Repository & LXC Deployment Layout
 
-Compose testbed lives under `infra/`; Python agent packages stay at the repo root (no `apps/` — only one custom service). A push to `main` runs `.github/workflows/deploy-infra.yml` on the LXC's self-hosted runner, which rsyncs the whole repo to `/opt/selfheal` (keeping `infra/.env`, `media/`, `faults/{logs,data,state}/`, `.venv` and `runs/`) and runs `docker compose up -d --build` from `infra/`. Pushes that only touch `experiments/results/` or `*.md` files do not deploy. The LaTeX final report lives in a separate private repo: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report).
+Compose testbed lives under `infra/`; importable Python packages live under `src/` (no `apps/` — only one custom service). A push to `main` runs `.github/workflows/deploy-infra.yml` on the LXC's self-hosted runner, which rsyncs the whole repo to `/opt/selfheal` (keeping `infra/.env`, `media/`, `faults/{logs,data,state}/`, `.venv` and `runs/`) and runs `docker compose up -d --build` from `infra/`. Pushes that only touch `src/experiments/results/` or `*.md` files do not deploy. The LaTeX final report lives in a separate private repo: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report).
 
 ```text
 bayesian-container-agent/          # = /opt/selfheal on the LXC (10.0.0.224)
@@ -33,20 +33,20 @@ bayesian-container-agent/          # = /opt/selfheal on the LXC (10.0.0.224)
 │   ├── webapp/                    # FastAPI service (:8080 -> :8000); v2 image = bad deploy
 │   ├── prometheus/                # 5s scrape config
 │   └── grafana/                   # Provisioned datasource + Self-Healing Testbed dashboard (:3000)
-├── faults/                        # inject.py (12 seeded faults + episode runner), collect.py (training CSVs)
-├── agent/                         # BN + MEU agent (runs in a host .venv, outside compose)
-│   ├── discovery.py               # Topology from Docker `selfheal.*` labels
-│   ├── features.py, discretize.py # Evidence features and buckets
-│   ├── bn_diagnosis.py            # BN structure, CPT learning, belief filter
-│   ├── meu_planner.py             # Utility model and MEU action selection
-│   ├── loop.py                    # Tick loop + CLI (python -m agent.loop), JSONL decision log
-│   ├── observers/, actuators/     # Live Prometheus/log reader; Docker remediation actions
-│   └── artifacts/model.json       # Trained model
-├── simulator/                     # Replay simulator (same backend interface as live)
-├── baselines/                     # docker_restart, threshold_rules, random_policy
-├── experiments/                   # CV, LOFO, policy comparison, live scoring, plots; results/ = committed summaries
+├── src/                           # Importable packages (pip install -e ".[dev]"; PYTHONPATH=src:.)
+│   ├── agent/                     # BN + MEU agent (host .venv, outside compose)
+│   │   ├── discovery.py           # Topology from Docker `selfheal.*` labels
+│   │   ├── features.py, discretize.py
+│   │   ├── bn_diagnosis.py, meu_planner.py
+│   │   ├── loop.py                # python -m agent.loop; JSONL decision log
+│   │   ├── observers/, actuators/
+│   │   └── artifacts/model.json
+│   ├── simulator/                 # Replay simulator (same backend interface as live)
+│   ├── baselines/                 # docker_restart, threshold_rules, random_policy
+│   └── experiments/               # CV, LOFO, policies, plots; results/ = committed summaries
+├── faults/                        # inject/collect scripts + training CSVs (data/ gitignored runtime on LXC)
 ├── demo/                          # Live demo driver (demo.sh) + narrative script + onboard.yml
-└── tests/                         # pytest suite
+└── tests/                         # pytest suite (pythonpath = src + repo root)
 ```
 
 LaTeX final report: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report) (not in this tree).

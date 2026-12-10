@@ -15,7 +15,7 @@ Canonical spec: repo-root [`AGENTS.md`](../../../AGENTS.md). Do **not** put the 
 ## Layout (create if missing)
 
 ```text
-agent/
+src/agent/
   discovery.py       # Docker labels → topology DAG
   bn_diagnosis.py    # BN structure, CPT load, sequential P(C|E_1:t)
   meu_planner.py     # Cost/utility + argmax E[U(a)]
