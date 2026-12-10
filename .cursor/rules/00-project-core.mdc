@@ -5,7 +5,7 @@ alwaysApply: true
 
 # COMP 3106 Self-Healing Agent — Core Standards
 
-Canonical repo: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (testbed under `infra/`; Python packages under `src/`; deployed on the LXC at `/opt/selfheal`). Read `AGENTS.md` for full architecture, PromQL queries, and validation specs. LaTeX report: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report) (separate repo). No `/apps` tree — one custom service (`infra/webapp`), not a multi-app monorepo.
+Canonical repo: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (testbed under `infra/`; Python packages under `src/`; deployed on the LXC at `/opt/selfheal`). Read `README.md` for layout, install, demo, deploy, and validation specs. LaTeX report: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report) (separate repo). No `/apps` tree — one custom service (`infra/webapp`), not a multi-app monorepo.
 
 ## Architecture Guardrails
 - **Scope**: Keep importable packages under `src/` (`agent/`, `simulator/`, `baselines/`, `experiments/`); keep `faults/`, `demo/`, and `tests/` at the repo root; keep the Compose testbed under `infra/`. Do not reintroduce a nested `final-project/` path or an `apps/` folder.

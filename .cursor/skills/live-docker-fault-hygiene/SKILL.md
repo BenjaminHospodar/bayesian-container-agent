@@ -9,7 +9,7 @@ description: >-
 
 # Live Docker Fault & Experiment Hygiene
 
-Canonical ops: [`AGENTS.md`](../../../AGENTS.md), [`CLAUDE.md`](../../../CLAUDE.md), [`README.md`](../../../README.md) §4–5. Never commit `.env` or `media/`.
+Canonical ops: [`README.md`](../../../README.md) (Fault injection + Training data). Never commit `.env` or `media/`.
 
 ## Where this runs
 

@@ -1,7 +1,15 @@
-# Testbed infrastructure
+# Bayesian Container Agent (`selfheal`)
 
-One Docker Compose project (`selfheal`) running the managed services plus the
-observability stack, inside the existing LXC container.
+COMP 3106 (Carleton, Fall 2026) — autonomous self-healing for a multi-container stack using
+**Bayesian Network (BN) root-cause diagnosis** and **Maximum Expected Utility (MEU)** remediation.
+Trained offline (simulator + fault traces), evaluated on a live Proxmox LXC Docker testbed.
+
+| | |
+|---|---|
+| **Repo** | [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) |
+| **Live host** | `root@10.0.0.224` → `/opt/selfheal` (Debian 13 LXC, 2 cores / 4 GB) |
+| **Report** | [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report) (separate repo) |
+| **Team** | Benjamin Hospodar, Shamoun Yousuf |
 
 ```
             ┌──────────── LXC (Docker host) ─────────────┐
@@ -17,41 +25,80 @@ observability stack, inside the existing LXC container.
             └────────────────────────────────────────────┘
 ```
 
-## 1. LXC prerequisites (Proxmox)
+**Guardrails:** run the agent in a host `.venv` (never inside Compose); discover topology from
+`selfheal.*` labels (no hardcoded service lists); never remediate observability/traffic containers
+(`prometheus`, `grafana`, `cadvisor`, `*-exporter`, `loadgen`); keep `RESTART_POLICY=no` during
+agent runs (use `unless-stopped` only for the Docker-restart baseline).
 
-Docker in an LXC needs nesting. On the Proxmox host:
+---
+
+## Layout
+
+```text
+bayesian-container-agent/          # = /opt/selfheal on the LXC
+├── infra/                         # Compose testbed (project directory)
+│   ├── docker-compose.yml
+│   ├── .env.example               # → infra/.env on the host
+│   ├── webapp/                    # FastAPI (:8080→:8000); :v2 = bad deploy
+│   ├── prometheus/                # 5s scrape
+│   └── grafana/                   # provisioned Self-Healing Testbed dashboard
+├── src/                           # importable packages (pip install -e ".[dev]")
+│   ├── agent/                     # BN + MEU, discovery, observers, actuators
+│   ├── simulator/
+│   ├── baselines/                 # docker_restart, threshold_rules, random_policy
+│   └── experiments/               # CV, LOFO, policies, plots; results/ summaries
+├── faults/                        # inject.py + collect.py (+ LXC logs/data/state)
+├── demo/                          # demo.sh + demo-script.md + onboard.yml
+├── tests/                         # pytest (pythonpath = src + .)
+├── pyproject.toml
+└── requirements.txt
+```
+
+No `apps/` tree — one custom service lives under `infra/webapp/`.
+
+---
+
+## Install (host Python)
+
+Python **3.12+**, outside Compose:
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install -e ".[dev]"   # packages resolve from src/
+.venv/bin/pytest                    # unit + simulator checks
+```
+
+`requirements.txt` mirrors the same deps if you prefer a plain `pip install -r`.
+`demo/demo.sh` also exports `PYTHONPATH=src:.` for the agent pane.
+
+---
+
+## Bring up the stack
+
+Compose project directory is **`infra/`** (`/opt/selfheal/infra` on the LXC).
+
+### LXC prerequisites (Proxmox)
 
 ```bash
 pct set <CTID> --features nesting=1,keyctl=1
 pct reboot <CTID>
 ```
 
-cAdvisor reads cgroups. In an **unprivileged** LXC it usually works but some
-metrics (disk I/O, `/dev/kmsg`) may be missing. If per-container CPU/mem show up
-in Prometheus (`container_cpu_usage_seconds_total{name="selfheal-webapp-1"}`), you're fine.
-
-Optional, for the **disk-full** fault: give the LXC a small second disk so filling
-it can't take down the whole container:
+Optional second disk for the `disk_full` fault:
 
 ```bash
-pct set <CTID> --mp0 local-lvm:2,mp=/srv/faultdisk   # 2 GB
+pct set <CTID> --mp0 local-lvm:2,mp=/srv/faultdisk
+# then PGDATA_SOURCE=/srv/faultdisk/pgdata in infra/.env
 ```
 
-then set `PGDATA_SOURCE=/srv/faultdisk/pgdata` in `infra/.env` and
-`(cd infra && docker compose up -d postgres)`
-(this starts Postgres with a fresh, empty database on that disk).
-
-## 2. Bring it up
-
-Deployed at `root@10.0.0.224:/opt/selfheal` (unprivileged Debian 13 LXC, 2 cores, 4 GB).
-Compose project directory: `infra/` (= `/opt/selfheal/infra`).
+### Start
 
 ```bash
 cd infra
-cp .env.example .env    # set passwords
+cp .env.example .env    # passwords, RESTART_POLICY, WEBAPP_TAG, MEDIA_DIR
 mkdir -p ../media
 docker compose up -d --build
-docker compose ps       # everything should go healthy
+docker compose ps
 ```
 
 | Service    | URL                    |
@@ -61,189 +108,182 @@ docker compose ps       # everything should go healthy
 | Prometheus | http://LXC_IP:9090     |
 | Grafana    | http://LXC_IP:3000     |
 
-Grafana dashboards are provisioned from `infra/grafana/dashboards/` (folder **Self-Healing**):
+Grafana dashboards load from `infra/grafana/dashboards/` (folder **Self-Healing**):
 
-- **Self-Healing Testbed**: the main one, generated by
-  `python3 infra/grafana/gen_dashboard.py infra/grafana/dashboards/selfheal-testbed.json`.
-  Edit the script and re-run, or tweak in the UI and export the JSON back.
-- **Node Exporter Full** (grafana.com #1860). Note that inside the LXC, node-exporter
-  reports the Proxmox host's CPU count and RAM, not the LXC's limits.
+- **Self-Healing Testbed** — main dashboard; regenerate with
+  `python3 infra/grafana/gen_dashboard.py infra/grafana/dashboards/selfheal-testbed.json`
+- **Node Exporter Full** (grafana.com #1860) — inside the LXC, node-exporter sees the
+  Proxmox host's cores/RAM, not the LXC limits
 
-`loadgen` sends ~5 req/s to the webapp so latency and error-rate signals always exist
-(`LOADGEN_SLEEP` in `infra/.env` to change it).
+`loadgen` sends ~5 req/s to the webapp (`LOADGEN_SLEEP` in `infra/.env`).
 
-## 3. Things the agent will use
+Containers are named `selfheal-<service>-1`. Managed services carry
+`selfheal.managed`, `selfheal.priority`, and optional `selfheal.depends_on` labels
+(exported by cAdvisor for PromQL).
 
-Containers are named `selfheal-<service>-1`. cAdvisor metrics also carry
-`container_label_selfheal_priority` and `container_label_com_docker_compose_service`.
+---
 
+## Agent (BN + MEU)
 
-- **Observations:** query Prometheus' HTTP API (`/api/v1/query`), e.g.
-  - `rate(container_cpu_usage_seconds_total{name="selfheal-webapp-1"}[30s])`
-  - `container_memory_working_set_bytes{name="selfheal-postgres-1"}`
-  - `histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[30s]))`
-  - `sum(rate(http_requests_total{status=~"5.."}[30s]))`
-  - container logs via the Docker SDK (`container.logs(since=...)`)
-- **Dependency graph / priorities:** read the `selfheal.*` labels via the Docker SDK.
-  New containers with those labels are picked up automatically.
-- **Actions:**
-  - restart: `docker restart selfheal-<svc>-1`
-  - throttle: `docker update --cpus 0.5 selfheal-jellyfin-1`
-  - clear cache: `docker exec selfheal-redis-1 redis-cli FLUSHALL`
-  - rollback: `(cd infra && WEBAPP_TAG=v1 docker compose up -d webapp)`
-  - update: `(cd infra && docker compose pull <svc> && docker compose up -d <svc>)`
+Code under `src/agent/` (discovery, features, discretizer, BN forward filter, MEU planner,
+live observers/actuators, control loop). Same diagnosis/planning code runs in `src/simulator/`
+and on live Docker.
 
-Run the agent **outside** this compose project (on the LXC directly in a venv, or
-as its own compose file mounting `/var/run/docker.sock`), so remediating the stack
-never kills the agent.
+```bash
+.venv/bin/python -m experiments.fit_cpts              # steps.csv → src/agent/artifacts/model.json
+.venv/bin/python -m experiments.diagnosis_cv
+.venv/bin/python -m experiments.lofo
+.venv/bin/python -m experiments.run_policies --seeds 0 1 2 3 4
+.venv/bin/python -m simulator.run --fault hang:postgres --audit runs/sim.jsonl
+.venv/bin/python -m experiments.plots timeline runs/sim.jsonl --out timeline.png
+```
 
-## 4. Fault injection (`faults/inject.py`)
+Results land in `src/experiments/results/<experiment>/`.
 
-Runs on the LXC as root, standard-library Python only. Every injection is logged to
-`faults/logs/injections.jsonl` and drawn on the Grafana dashboard as an orange region
-(injection → revert).
+**Live** (on the LXC, `RESTART_POLICY=no`):
+
+```bash
+.venv/bin/python -m agent.loop --dry-run              # decide + audit, never act
+.venv/bin/python -m agent.loop                        # act; JSONL in runs/agent-<ts>.jsonl
+.venv/bin/python -m agent.loop --remote root@10.0.0.224 --dry-run   # from a laptop
+```
+
+Each tick logs `evidence`, `posteriors`, `expected_utilities`, `chosen_action`, `rationale`,
+and (for audit) `ground_truth_fault` from `faults/state`.
+
+Actions only target `selfheal.managed=true` services:
+`noop`, `flush_cache`, `throttle_low_priority` / `unthrottle`, `restart_container` (unpauses
+`hang` first), `redeploy_known_good` (`WEBAPP_TAG=v1` via Compose), `reconnect_network`.
+
+### What the agent observes / does
+
+- **Metrics:** Prometheus `/api/v1/query` (CPU/mem % of limit, HTTP p50/p95, 5xx ratio,
+  Postgres/Redis exporters, LXC usage) plus container logs via Docker.
+- **Topology:** `selfheal.*` labels via the Docker API — new labelled containers onboard automatically.
+- **Remediation examples:**
+  - `docker restart selfheal-<svc>-1`
+  - `docker update --cpus 0.5 selfheal-jellyfin-1`
+  - `docker exec selfheal-redis-1 redis-cli FLUSHALL`
+  - `(cd infra && WEBAPP_TAG=v1 docker compose up -d --no-deps webapp)`
+
+---
+
+## Live demo
+
+On the LXC from `/opt/selfheal` (full narrative: `demo/demo-script.md`):
+
+```bash
+demo/demo.sh preflight   # clean stack, build webapp:v2, sanity checks
+demo/demo.sh agent       # pane A: BN+MEU loop
+demo/demo.sh upstream    # hang redis
+demo/demo.sh stream      # jellyfin transcode contention
+demo/demo.sh deploy      # bad_deploy (webapp:v2)
+demo/demo.sh onboard     # new labelled service
+demo/demo.sh kill-new    # crash that service
+demo/demo.sh clear       # between scenarios
+demo/demo.sh cleanup     # after the demo
+```
+
+Grafana: `http://10.0.0.224:3000/d/selfheal-testbed` (last 15 min, 5 s refresh).
+
+---
+
+## Deploy
+
+Push to `main` runs [`.github/workflows/deploy-infra.yml`](.github/workflows/deploy-infra.yml)
+on the LXC self-hosted runner (`ghrunner`): rsyncs the repo to `/opt/selfheal` (keeps
+`infra/.env`, `media/`, `faults/{logs,data,state}/`, `.venv`, `runs/`), then
+`cd /opt/selfheal/infra && docker compose up -d --build`.
+
+Pushes that only touch `src/experiments/results/**` or `*.md` do **not** redeploy.
+Deploy refuses if a fault/collection run is active. Markdown-only doc changes are safe mid-demo.
+
+---
+
+## Fault injection (`faults/inject.py`)
+
+Stdlib Python, run as root on the LXC. Injections log to `faults/logs/injections.jsonl` and
+appear on Grafana as orange regions.
 
 ```bash
 cd /opt/selfheal
 ./faults/inject.py prepare                 # once: builds selfheal-faulttools + webapp:v2
-./faults/inject.py list                    # catalog, targets, default params
+./faults/inject.py list
 ./faults/inject.py inject memory_leak -t webapp -p chunk_mb=32
-./faults/inject.py status                  # is each fault still in effect? webapp OK?
-./faults/inject.py revert                  # undo all active faults (or pass ids)
-./faults/inject.py reset                   # force everything back to baseline
-./faults/inject.py inject net_delay -t postgres -d 60   # auto-revert after 60s
+./faults/inject.py status
+./faults/inject.py revert
+./faults/inject.py reset                   # baseline: RESTART_POLICY=no, webapp:v1, limits restored
+./faults/inject.py inject net_delay -t postgres -d 60
 ```
 
 | Fault | How | Typical symptom | Fixed by |
 |---|---|---|---|
-| `crash` | SIGKILL the main process from the host (a real crash: restart policy applies) | `up=0`, connection refused | start/restart |
-| `hang` | `docker pause` | requests time out, CPU drops to 0, no crash | unpause / restart |
-| `cpu_spike` | busy loops *inside* the target (charged to its cgroup) | target CPU at its limit; on jellyfin, LXC contention | kill hogs, restart, or throttle (`docker update --cpus`) |
-| `memory_leak` | holder processes inside the target, +`chunk_mb` every `step_s` | memory % of limit climbs → OOM kill | restart before OOM |
-| `cache_full` | redis `noeviction` + filled to maxmemory | webapp 500s (redis OOM errors), redis memory flat at 100% | `FLUSHALL` (cheap) or restart |
-| `net_delay` | `tc netem` delay/jitter/loss in the target's netns | latency ↑, partial timeouts | restart target (clears qdisc) |
-| `net_partition` | disconnect target from all its networks | 500s, exporter `*_up=0`, container itself looks fine | reconnect / restart |
-| `bad_config` | redeploy webapp with wrong DB password or redis host | 500s while `/health` and Docker health stay **green** | redeploy with good config |
-| `bad_deploy` | roll out `selfheal-webapp:v2` (regression baked into the image) | ~`error_rate` of requests 500, image label changes | roll back to v1 |
-| `traffic_spike` | sidecar with N concurrent curl loops | req/s ↑, latency ↑ | nothing to fix: protect webapp until it passes |
-| `jellyfin_stream` | sidecar acting as 1–3 viewers streaming the lecture videos; `mode=transcode` (Jellyfin re-encodes to 480/720p with software ffmpeg) or `direct` (original file, ~0.5 Mbps) | transcode: jellyfin CPU at its 2-core limit = whole LXC, webapp slows; plus jellyfin net-out, disk reads, ffmpeg log lines | **throttle jellyfin**; restarting it cuts off the viewers |
-| `disk_full` | fill `/srv/faultdisk` (refuses to run without it, see §1) | postgres write errors | free space |
+| `crash` | SIGKILL main process from host | `up=0`, connection refused | start/restart |
+| `hang` | `docker pause` | timeouts, CPU→0 | unpause / restart |
+| `cpu_spike` | busy loops inside target | CPU at limit; jellyfin → LXC contention | kill hogs, restart, or throttle |
+| `memory_leak` | holder processes +`chunk_mb` / `step_s` | mem % climbs → OOM | restart before OOM |
+| `cache_full` | redis `noeviction` + fill maxmemory | webapp 500s | `FLUSHALL` or restart |
+| `net_delay` | `tc netem` in target netns | latency ↑ | restart (clears qdisc) |
+| `net_partition` | disconnect all networks | 500s, exporters down | reconnect / restart |
+| `bad_config` | wrong DB password / redis host | 500s while Docker health stays green | redeploy good config |
+| `bad_deploy` | roll out `selfheal-webapp:v2` | ~error_rate 500s | roll back to v1 |
+| `traffic_spike` | concurrent curl sidecar | req/s ↑, latency ↑ | protect webapp (legit load) |
+| `jellyfin_stream` | 1–3 viewers; `transcode` or `direct` | transcode saturates LXC | **throttle jellyfin** |
+| `disk_full` | fill `/srv/faultdisk` | postgres write errors | free space |
 
-`traffic_spike` and `jellyfin_stream` are **legitimate load** (`legit: true` in the logs,
-`legit_load=1` in the CSVs): nothing is broken, so disruptive actions should be scored as harmful.
-`jellyfin_stream` needs `JELLYFIN_API_KEY` in `.env` (Jellyfin → Dashboard → API Keys).
+`traffic_spike` and `jellyfin_stream` are **legitimate load** (`legit_load=1`): disruptive actions
+score as harmful. `jellyfin_stream` needs `JELLYFIN_API_KEY` in `infra/.env`.
 
-`reset` also rebuilds the webapp's `visits` table at a fixed 1.8M rows (`VISITS_BASELINE_ROWS`,
-~1.4 s). Every request runs `SELECT count(*)` on it, so its size sets the healthy latency: left
-alone it grows ~430k rows/day (4.7M rows had pushed p95 from ~0.06 s to ~0.24 s); emptied, p95
-drops to ~0.015 s, faster than anything in the training data. 1.8M rows is the size during the
-collection runs, so every episode starts from the baseline the agent was trained on.
+`reset` rebuilds the webapp `visits` table to `VISITS_BASELINE_ROWS` (1.8M) so latency matches
+training. After a `hang`, start services one-by-one with `--no-deps` (what `reset` does) — do not
+`docker compose up -d` all at once.
 
-### Seeded scenario runs (ground truth for training / evaluation)
+### Seeded episodes
 
 ```bash
 ./faults/inject.py run --seed 42 --episodes 30 --duration 120
-RESTART_POLICY=unless-stopped ./faults/inject.py run --seed 42 --episodes 30   # Docker-restart baseline
+RESTART_POLICY=unless-stopped ./faults/inject.py run --seed 42 --episodes 30
 ```
 
-Each episode: `reset` → healthy warm-up → inject 1 fault (2 with `--combo-prob`, default
-0.2) with seeded params → probe the webapp every second until every fault is **no longer in
-effect and** the webapp is healthy for 5 probes (= recovered), or `--duration` runs out → revert
-leftovers. The same seed always gives the same scenario sequence, so every agent/baseline sees
-identical episodes. One JSON line per episode goes to `faults/logs/episodes.jsonl`:
+Each episode: `reset` → warm-up → inject (combo with `--combo-prob`) → probe until recovered or
+timeout → revert. Ground truth goes to `faults/logs/episodes.jsonl`. Same seed → same scenarios
+for every agent/baseline. `disk_full` is excluded unless named in `--faults`.
 
-```json
-{"episode": "seed42-...-ep003", "causes": ["net_partition:redis"], "faults": [...params, injected_at...],
- "t_start": ..., "recovered_at": ..., "mttr_s": 7.4, "timed_out": false, "downtime_s": 6.1,
- "samples": [{"t": ..., "ok": false, "lat": 0.012}, ...]}
-```
+---
 
-`causes` is the ground-truth label for the diagnosis model; pull the matching metrics from
-Prometheus with `query_range` over `[t_start, recovered_at]`. "In effect" is checked per
-fault (e.g. hog pids alive, qdisc present, image tag v2), so a fix counts however the agent
-achieved it. `run` excludes `disk_full` unless named in `--faults`.
+## Training data (`faults/collect.py`)
 
-## 5. Training data (`faults/collect.py`)
-
-Two steps: a collection run with **no agent** (so each fault stays in effect for the whole
-window and produces consistent symptoms), then the collector, which pairs every episode's
-ground-truth label with what Prometheus and the container logs showed at the time.
+Collect with **no agent** so faults stay in effect, then pair episodes with Prometheus + logs:
 
 ```bash
-# ~110 s/episode -> ~30/hour. Run it overnight under nohup so an SSH drop doesn't kill it.
 nohup ./faults/inject.py run --seed 100 --episodes 300 --duration 60 --warmup 40 \
       --cooldown 5 --hold --null-prob 0.15 > faults/logs/collect-run.out 2>&1 &
 
-./faults/collect.py --report      # -> faults/data/steps.csv, faults/data/episodes.csv
+./faults/collect.py --report      # → faults/data/steps.csv, faults/data/episodes.csv
 ```
 
-- `--hold` keeps every episode the full `--duration`; `--null-prob` adds fault-free episodes;
-  `--warmup 40` gives each episode clean pre-fault rows (the collector uses 30 s windows).
-- The runner saves each container's logs to `faults/logs/raw/<episode>/` **before** reverting,
-  because `bad_config`/`bad_deploy` recreate the webapp container and its logs vanish with it.
+- `--hold` keeps every episode the full duration; `--null-prob` adds healthy episodes;
+  `--warmup 40` gives clean pre-fault rows (collector uses 30 s windows).
+- Container logs are saved under `faults/logs/raw/<episode>/` before revert (`bad_config` /
+  `bad_deploy` recreate the webapp and would otherwise lose logs).
+- `faults/logs/`, `faults/data/`, `faults/state/` live on the LXC (gitignored; sample CSVs may be
+  committed). Check `pgrep -af 'inject\.py run'` before touching the stack.
 
-**`steps.csv`**: one row every 5 s, the features the agent would see at that moment over a
-trailing 30 s window, plus the label:
+**`steps.csv`**: one row / 5 s with trailing-window features + label (`phase`: `pre` / `onset` /
+`fault`). Empty cells mean a vanished signal — treat as `missing` when discretizing.
 
-| Columns | Meaning |
-|---|---|
-| `episode, seed, t, t_since_inject` | where the row came from |
-| `phase` | `pre` (healthy warm-up, label `none`), `onset` (window straddles the injection), `fault` |
-| `label`, `fault_types`, `fault_targets`, `n_faults`, `legit_load` | ground truth, e.g. `net_partition:redis`; `legit_load=1` for user load, not a defect |
-| `<svc>_running, _cpu_pct, _cpu_throttled, _mem_pct, _mem_slope_pm, _restarts, _net_rx_bps, _net_tx_bps, _disk_read_bps, _disk_write_bps` | per container (cAdvisor), % of its limit where relevant |
-| `webapp_reachable, postgres_reachable, redis_reachable` | can Prometheus/the exporter reach it |
-| `webapp_req_rate, _err_ratio, _p50_s, _p95_s` | user-facing symptoms (empty when the webapp is down) |
-| `pg_connections, pg_xact_rate, redis_used_vs_maxmemory, redis_ops_rate, redis_evicted_rate, redis_rejected_rate` | dependency internals |
-| `lxc_cpu_cores, lxc_mem_pct, lxc_disk_pct` | the whole LXC |
-| `<svc>_log_<pattern>` | log lines in the window matching `conn_refused, timeout, auth_failed, dns_fail, oom, disk_full, http_5xx, transcode, error` |
-| `probe_ok_ratio, probe_lat_mean_s` | the runner's own 1 s webapp probes |
+**`episodes.csv`**: per-episode `<feature>_mean` / `_max` over `fault` rows — handy for LOFO splits
+(`fault_types`). `--report` prints per-cause z-scores vs healthy rows.
 
-An empty cell means the signal **vanished** (e.g. a crashed container has no cAdvisor series, a
-hung webapp exports no latency). That's informative: treat it as its own `missing` state when
-discretizing rather than dropping the row.
+---
 
-**`episodes.csv`**: one row per episode with `<feature>_mean` / `<feature>_max` over its
-`fault` rows: handy for quick models and leave-one-fault-type-out splits (group by `fault_types`).
+## Methods (short)
 
-`--report` prints, per cause, the features that deviate most from normal (z-score against the
-`none` rows): a sanity check that the faults have distinguishable signatures before you
-discretize the features and fit the Bayesian network.
-
-## 6. The agent (BN diagnosis + MEU remediation)
-
-Design: [`AGENTS.md`](AGENTS.md). Code under `src/`: `agent/` (discovery, features, discretizer,
-Bayesian network + forward filter, MEU planner, live observer/actuators, loop), `simulator/`,
-`baselines/`, `experiments/`. Tests in `tests/`. Runs from a host-side Python 3.12 `.venv`,
-**outside** `infra/docker-compose.yml`.
-
-```bash
-python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/pytest                                      # unit + simulator tests
-
-.venv/bin/python -m experiments.fit_cpts              # steps.csv -> src/agent/artifacts/model.json
-.venv/bin/python -m experiments.diagnosis_cv          # 5-fold-by-episode accuracy + confusion matrix
-.venv/bin/python -m experiments.lofo                  # leave-one-fault-type-out
-.venv/bin/python -m experiments.run_policies --seeds 0 1 2 3 4   # BN+MEU vs 3 baselines (sim)
-.venv/bin/python -m simulator.run --fault hang:postgres --audit runs/sim.jsonl   # one scenario
-.venv/bin/python -m experiments.plots timeline runs/sim.jsonl --out timeline.png
-```
-
-Results (tables + figures) land in `src/experiments/results/<experiment>/`.
-
-**Live.** On the LXC (`cd /opt/selfheal`), with `RESTART_POLICY=no`:
-
-```bash
-.venv/bin/python -m agent.loop --dry-run              # decide + audit, never act (start here)
-.venv/bin/python -m agent.loop                        # act; JSONL audit in runs/agent-<ts>.jsonl
-# from a laptop, over one multiplexed ssh connection:
-.venv/bin/python -m agent.loop --remote root@10.0.0.224 --dry-run
-```
-
-Every tick appends one JSONL record: `timestamp`, `evidence` (abnormal features + bins), `metrics`,
-`posteriors` (top hypotheses + per-service marginals), `expected_utilities` (every candidate action),
-`chosen_action`, `rationale`, `ground_truth_fault` (from `faults/state`, audit only).
-
-Actions (only on `selfheal.managed=true` services; never Prometheus/Grafana/cAdvisor/exporters/loadgen):
-`restart_container` (unpauses a paused container first), `redeploy_known_good` (compose up from the
-base file + `.env`, i.e. `WEBAPP_TAG=v1`), `reconnect_network`, `flush_cache`,
-`throttle_low_priority` / `unthrottle` (`docker update --cpus`).
+- **Diagnosis:** BN DAG from `selfheal.depends_on`; latent cause per managed service; sequential
+  posteriors \(P(C \mid E_{1:t})\) from Prometheus + log features; CPTs with Laplace/Dirichlet
+  smoothing from simulator + `faults/data`.
+- **Remediation:** MEU over actions weighing \(P(\text{resolve} \mid c, a) \cdot V(\text{priority})\)
+  against `Cost(a)` — prefer soft fixes (`noop`, `flush_cache`, throttle low-priority jellyfin)
+  over restarts/rollbacks unless justified.
+- **Validation:** LOFO accuracy + confusion matrices; seeded benchmarks vs three baselines;
+  sim-to-real; MTTR, root-cause accuracy, unnecessary actions, downtime (mean ± std across seeds).

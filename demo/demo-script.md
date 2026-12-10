@@ -1,7 +1,7 @@
 # Live demo script (8 min demo + 5 min Q&A)
 
 The demo opens with a short project overview, then shows the agent fixing four live incidents on
-the LXC, one per AGENTS.md demo target. Every live step is one command from `demo/demo.sh`, run on
+the LXC, covering the four live demo scenarios. Every live step is one command from `demo/demo.sh`, run on
 the LXC from `/opt/selfheal`. Rehearsed Dec 8, 2026; timings below are from that run.
 
 ## Screen layout

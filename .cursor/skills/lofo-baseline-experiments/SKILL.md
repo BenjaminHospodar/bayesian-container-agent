@@ -9,7 +9,7 @@ description: >-
 
 # LOFO + Baseline Experiments
 
-Canonical validation: [`AGENTS.md`](../../../AGENTS.md) §5. Fault runner: [`faults/inject.py`](../../../faults/inject.py) `run`.
+Canonical validation: [`README.md`](../../../README.md) (Methods). Fault runner: [`faults/inject.py`](../../../faults/inject.py) `run`.
 
 ## Layout
 

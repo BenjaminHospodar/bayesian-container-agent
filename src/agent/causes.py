@@ -1,4 +1,4 @@
-"""Cause vocabulary, action set, and the cause x action tables (see AGENTS.md §3).
+"""Cause vocabulary, action set, and the cause x action tables (see README Methods).
 
 Fault labels come from faults/inject.py (CATALOG) as written into faults/data/steps.csv:
 `label` = "+".join(sorted("<fault>:<service>")) or "none".
