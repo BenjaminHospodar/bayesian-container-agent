@@ -4,12 +4,12 @@ globs: "**/docker-compose*.yml,**/prometheus/**,**/grafana/**,**/webapp/**"
 alwaysApply: false
 ---
 
-# Docker Testbed & Observability Conventions (repo root / `/opt/selfheal`)
+# Docker Testbed & Observability Conventions (`infra/` / `/opt/selfheal/infra`)
 
-- **`selfheal.*` Label Contract**: Every managed service in `docker-compose.yml` must declare `selfheal.managed: "true"`, `selfheal.priority: high|low`, and optional `selfheal.depends_on: svcA,svcB`. Unmanaged services (`prometheus`, `grafana`, `cadvisor`, `*-exporter`, `loadgen`) must **omit** `selfheal.managed` so the agent ignores them.
+- **`selfheal.*` Label Contract**: Every managed service in `infra/docker-compose.yml` must declare `selfheal.managed: "true"`, `selfheal.priority: high|low`, and optional `selfheal.depends_on: svcA,svcB`. Unmanaged services (`prometheus`, `grafana`, `cadvisor`, `*-exporter`, `loadgen`) must **omit** `selfheal.managed` so the agent ignores them.
 - **Restart Policy Toggle**: Preserve `restart: ${RESTART_POLICY:-no}` on managed services via the `x-managed-restart` YAML anchor (`no` when testing the AI agent; `unless-stopped` only during Baseline 1 runs).
-- **MTTR Scrape Resolution**: Keep Prometheus `scrape_interval` and `evaluation_interval` at `5s` (`prometheus/prometheus.yml`) and Grafana datasource `timeInterval: 5s` so MTTR measurements have sub-10s resolution.
-- **Secrets & State Cleanup**: Never read or commit `.env` (update `.env.example` when adding variables). Inject faults only with `faults/inject.py`; after any fault test, CPU throttling (`docker update --cpus`), or bad deploy, run `./faults/inject.py reset` (restores `WEBAPP_TAG=v1` and the compose CPU/memory limits) and check `./faults/inject.py status`. Never delete `faults/logs/`, `faults/data/` or `faults/state/` on the LXC (collected training data).
+- **MTTR Scrape Resolution**: Keep Prometheus `scrape_interval` and `evaluation_interval` at `5s` (`infra/prometheus/prometheus.yml`) and Grafana datasource `timeInterval: 5s` so MTTR measurements have sub-10s resolution.
+- **Secrets & State Cleanup**: Never read or commit `.env` (update `infra/.env.example` when adding variables; live file is `infra/.env`). Inject faults only with `faults/inject.py`; after any fault test, CPU throttling (`docker update --cpus`), or bad deploy, run `./faults/inject.py reset` (restores `WEBAPP_TAG=v1` and the compose CPU/memory limits) and check `./faults/inject.py status`. Never delete `faults/logs/`, `faults/data/` or `faults/state/` on the LXC (collected training data).
 
 ```yaml
 # ✅ GOOD: Onboarding a new managed microservice for dynamic BN discovery

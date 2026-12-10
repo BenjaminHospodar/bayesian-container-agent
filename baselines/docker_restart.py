@@ -1,7 +1,7 @@
 """Baseline 1: Docker's own restart policy (RESTART_POLICY=unless-stopped), no agent.
 
-Live: set RESTART_POLICY=unless-stopped in /opt/selfheal/.env, `docker compose up -d`, run the
-seeded faults, then restore RESTART_POLICY=no. There is no process to run.
+Live: set RESTART_POLICY=unless-stopped in /opt/selfheal/infra/.env, `cd infra && docker compose up -d`,
+run the seeded faults, then restore RESTART_POLICY=no. There is no process to run.
 Sim: Docker restarts a container the moment its process exits (it sees the exit, not metrics),
 and does nothing for paused, misconfigured, partitioned or overloaded containers.
 """

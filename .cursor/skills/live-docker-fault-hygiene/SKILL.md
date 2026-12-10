@@ -14,7 +14,7 @@ Canonical ops: [`AGENTS.md`](../../../AGENTS.md), [`CLAUDE.md`](../../../CLAUDE.
 ## Where this runs
 
 - Host: Proxmox Debian 13 LXC `root@10.0.0.224`
-- Stack: `/opt/selfheal` (compose project `selfheal`) — mirrors this repo root
+- Stack: `/opt/selfheal` (repo root); Compose project dir `/opt/selfheal/infra` (project name `selfheal`)
 - Agent/simulator/pytest: host Python 3.12 `.venv` **outside** compose
 
 ## Hard rules
@@ -29,7 +29,7 @@ Canonical ops: [`AGENTS.md`](../../../AGENTS.md), [`CLAUDE.md`](../../../CLAUDE.
 
 ```bash
 cd /opt/selfheal
-docker compose ps
+docker compose --project-directory infra -f infra/docker-compose.yml ps
 curl -fsS http://localhost:8080/health
 curl -fsS http://localhost:9090/-/healthy
 ./faults/inject.py status
@@ -72,10 +72,11 @@ CSV stays on LXC (gitignored). Copy schema notes / small fixtures into repo if n
 ## Baseline 1 toggle
 
 ```bash
+cd /opt/selfheal/infra
 RESTART_POLICY=unless-stopped docker compose up -d
 # … run episodes …
 RESTART_POLICY=no docker compose up -d
-./faults/inject.py reset
+cd /opt/selfheal && ./faults/inject.py reset
 ```
 
 ## Post-run cleanup (mandatory)
@@ -84,7 +85,7 @@ RESTART_POLICY=no docker compose up -d
 cd /opt/selfheal
 ./faults/inject.py reset
 ./faults/inject.py status          # expect: no active faults, webapp probe OK
-docker compose ps
+docker compose --project-directory infra -f infra/docker-compose.yml ps
 # Confirm webapp image tag v1, jellyfin cpus restored, RESTART_POLICY=no
 ```
 

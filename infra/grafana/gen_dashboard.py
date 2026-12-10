@@ -1,4 +1,4 @@
-"""Generates grafana/dashboards/selfheal-testbed.json (run once; output is committed)."""
+"""Generates infra/grafana/dashboards/selfheal-testbed.json (run once; output is committed)."""
 import json
 import sys
 

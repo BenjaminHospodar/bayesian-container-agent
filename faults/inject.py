@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Fault injector for the self-healing testbed.
 
-Runs on the Docker host (the LXC), next to docker-compose.yml. Standard library only.
+Runs on the Docker host (the LXC) from the repo root; Compose lives under infra/.
+Standard library only.
 
     inject.py prepare                      build helper images (faulttools, webapp:v2)
     inject.py list                         show the fault catalog
@@ -33,6 +34,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # /opt/selfheal
+INFRA = ROOT / "infra"                                 # compose project dir
+COMPOSE_FILE = INFRA / "docker-compose.yml"
 FAULTS_DIR = ROOT / "faults"
 STATE_FILE = FAULTS_DIR / "state" / "active.json"
 LOG_DIR = FAULTS_DIR / "logs"
@@ -48,8 +51,10 @@ MARK = "/tmp/.selfheal_fault"                           # pid files inside conta
 
 
 # --------------------------------------------------------------------------- helpers
-def sh(cmd: list[str], check=True, capture=True, stdin: str | None = None, env=None) -> str:
-    r = subprocess.run(cmd, input=stdin, text=True, capture_output=capture, env=env, cwd=ROOT)
+def sh(cmd: list[str], check=True, capture=True, stdin: str | None = None, env=None,
+       cwd: Path | None = None) -> str:
+    r = subprocess.run(cmd, input=stdin, text=True, capture_output=capture, env=env,
+                       cwd=str(cwd or ROOT))
     if check and r.returncode != 0:
         raise RuntimeError(f"{' '.join(cmd)}\n{(r.stderr or '').strip()}")
     return (r.stdout or "").strip()
@@ -63,11 +68,11 @@ def baseline_env() -> dict:
     return env
 
 
-def compose(*args: str, env=None, files: list[str] | None = None) -> str:
-    f = []
-    for x in files or ["docker-compose.yml"]:
+def compose(*args: str, env=None, files: list[str | Path] | None = None) -> str:
+    f: list[str] = []
+    for x in files or [COMPOSE_FILE]:
         f += ["-f", str(x)]
-    return sh(["docker", "compose", *f, *args], env=env or baseline_env())
+    return sh(["docker", "compose", *f, *args], env=env or baseline_env(), cwd=INFRA)
 
 
 def cname(svc: str) -> str:
@@ -97,13 +102,16 @@ def dexec(svc: str, script: str, detach=False, check=True) -> str:
 
 
 def env_file() -> dict:
+    """Load infra/.env, falling back to a legacy repo-root .env from older deploys."""
     out = {}
-    p = ROOT / ".env"
-    if p.exists():
+    for p in (INFRA / ".env", ROOT / ".env"):
+        if not p.exists():
+            continue
         for line in p.read_text().splitlines():
             if "=" in line and not line.lstrip().startswith("#"):
                 k, v = line.split("=", 1)
                 out[k.strip()] = v.strip()
+        break
     return out
 
 
@@ -358,7 +366,7 @@ class BadConfig(Fault):
         lines = ["services:", f"  {svc}:", "    environment:"] + [f"      {k}: {v}" for k, v in envs.items()]
         self.override(ctx).parent.mkdir(parents=True, exist_ok=True)
         self.override(ctx).write_text("\n".join(lines) + "\n")
-        compose("up", "-d", "--no-deps", svc, files=["docker-compose.yml", str(self.override(ctx))])
+        compose("up", "-d", "--no-deps", svc, files=[COMPOSE_FILE, self.override(ctx)])
 
     def revert(self, svc, p, ctx):
         if self.active(svc, p, ctx):
@@ -599,7 +607,7 @@ def build_v2(rate: float) -> None:
         return
     print(f"building selfheal-webapp:v2 (error_rate={rate}) ...")
     sh(["docker", "build", "-q", "--build-arg", "BAD_DEPLOY=1", "--build-arg", f"BAD_DEPLOY_RATE={rate}",
-        "--label", f"selfheal.bad_rate={rate}", "-t", "selfheal-webapp:v2", str(ROOT / "webapp")])
+        "--label", f"selfheal.bad_rate={rate}", "-t", "selfheal-webapp:v2", str(INFRA / "webapp")])
 
 
 # ------------------------------------------------------------------------- commands

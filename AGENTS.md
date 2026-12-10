@@ -4,7 +4,7 @@ Autonomous self-healing infrastructure agent for multi-container self-hosted mic
 
 - **Course**: COMP 3106 (Introduction to Artificial Intelligence, Fall 2026, Carleton University — Prof. Zinovi Rabinovich)
 - **Team**: Benjamin Hospodar (`101268107`), Shamoun Yousuf (`101257000`)
-- **GitHub Repository**: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (`main` branch; flat layout at the repo root)
+- **GitHub Repository**: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (`main` branch; Compose testbed under `infra/`, agent packages at repo root)
 - **Live Testbed Host**: Proxmox Debian 13 LXC (`root@10.0.0.224`), where the whole repo is deployed at `/opt/selfheal`
 - **Deadlines**: Live Demo **Dec 7–11, 2026** (20%, 8m demo + 5m Q&A) · GitHub Implementation **Dec 11, 2026** (16%) · Final Report **Dec 11, 2026** (52%, ≤10 pages PDF)
 
@@ -12,7 +12,7 @@ Autonomous self-healing infrastructure agent for multi-container self-hosted mic
 
 ## 1. Non-Negotiable Architecture Boundary
 
-1. **Run the Python agent OUTSIDE `docker-compose.yml`** (in a host Python 3.12 `.venv` on the LXC, or an isolated compose file mounting `/var/run/docker.sock`) so restarting, throttling, or rolling back managed containers never terminates the agent.
+1. **Run the Python agent OUTSIDE `infra/docker-compose.yml`** (in a host Python 3.12 `.venv` on the LXC, or an isolated compose file mounting `/var/run/docker.sock`) so restarting, throttling, or rolling back managed containers never terminates the agent.
 2. **Never hardcode container names or static topology.** Discover managed services, priorities, and dependency edges dynamically from Docker container labels (`selfheal.*`) so newly added containers are monitored automatically without code or rule edits.
 3. **Never target observability or traffic containers.** Only act on containers with `selfheal.managed=true` (`webapp`, `postgres`, `redis`, `jellyfin`, plus any newly added labelled service). Never restart, throttle, or kill `prometheus`, `grafana`, `cadvisor`, `*-exporter`, or `loadgen`.
 4. **Keep `RESTART_POLICY=no` during agent runs.** Set `RESTART_POLICY=unless-stopped` **only** when running Baseline 1 (Docker's built-in restart policy), then restore `RESTART_POLICY=no`.
@@ -21,16 +21,18 @@ Autonomous self-healing infrastructure agent for multi-container self-hosted mic
 
 ## 2. Repository & LXC Deployment Layout
 
-The repo is flat: the Docker testbed and the agent code sit side by side at the root. A push to `main` runs `.github/workflows/deploy-infra.yml` on the LXC's self-hosted runner, which rsyncs the whole repo to `/opt/selfheal` (keeping `.env`, `media/`, `faults/{logs,data,state}/`, `.venv` and `runs/`) and runs `docker compose up -d --build`. Pushes that only touch `experiments/results/` or `*.md` files do not deploy. The LaTeX final report lives in a separate private repo: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report).
+Compose testbed lives under `infra/`; Python agent packages stay at the repo root (no `apps/` — only one custom service). A push to `main` runs `.github/workflows/deploy-infra.yml` on the LXC's self-hosted runner, which rsyncs the whole repo to `/opt/selfheal` (keeping `infra/.env`, `media/`, `faults/{logs,data,state}/`, `.venv` and `runs/`) and runs `docker compose up -d --build` from `infra/`. Pushes that only touch `experiments/results/` or `*.md` files do not deploy. The LaTeX final report lives in a separate private repo: [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report).
 
 ```text
 bayesian-container-agent/          # = /opt/selfheal on the LXC (10.0.0.224)
 ├── AGENTS.md, CLAUDE.md           # Project spec for AI agents (Cursor & Claude Code)
 ├── README.md, HOW-IT-WORKS.md     # Testbed + agent usage; how the testbed works
-├── docker-compose.yml             # Managed services + Prometheus/Grafana/exporters + loadgen
-├── webapp/                        # FastAPI service (:8080 -> :8000), Postgres+Redis client; v2 image = bad deploy
-├── prometheus/                    # 5s scrape config
-├── grafana/                       # Provisioned datasource + Self-Healing Testbed dashboard (:3000)
+├── infra/                         # Docker Compose testbed (project dir on the LXC)
+│   ├── docker-compose.yml         # Managed services + Prometheus/Grafana/exporters + loadgen
+│   ├── .env.example               # Secrets template → infra/.env
+│   ├── webapp/                    # FastAPI service (:8080 -> :8000); v2 image = bad deploy
+│   ├── prometheus/                # 5s scrape config
+│   └── grafana/                   # Provisioned datasource + Self-Healing Testbed dashboard (:3000)
 ├── faults/                        # inject.py (12 seeded faults + episode runner), collect.py (training CSVs)
 ├── agent/                         # BN + MEU agent (runs in a host .venv, outside compose)
 │   ├── discovery.py               # Topology from Docker `selfheal.*` labels
@@ -81,7 +83,7 @@ LaTeX final report: [`BenjaminHospodar/comp3106-report`](https://github.com/Benj
 
 ---
 
-## 4. Testbed & Observability Reference (repo root ↔ `/opt/selfheal`)
+## 4. Testbed & Observability Reference (`infra/` ↔ `/opt/selfheal/infra`)
 
 ### Service Endpoints (LXC Host `10.0.0.224` / `localhost`)
 - **Webapp**: `http://localhost:8080` (`/`, `/health`, `/metrics`) — `high` priority, `depends_on: postgres,redis`
@@ -135,7 +137,7 @@ Every experiment script must use **explicit random seeds** and output structured
   - **Never commit `.env`**, `media/`, raw gigabyte fault files, or `.venv/`.
 - **Quick Stack Commands (on LXC)**:
   ```bash
-  cd /opt/selfheal   # (or the repo root locally)
+  cd /opt/selfheal/infra   # (or repo-root infra/ locally)
   docker compose up -d --build
   docker compose ps
   curl -fsS http://localhost:8080/health && curl -fsS http://localhost:9090/-/healthy

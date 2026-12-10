@@ -5,10 +5,10 @@
 ## Claude Code Operational Guide
 
 ### Repository & LXC Layout
-- **GitHub Repository**: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (`main` branch). Flat layout: testbed (`docker-compose.yml`, `webapp/`, `prometheus/`, `grafana/`, `faults/`) and agent code (`agent/`, `simulator/`, `baselines/`, `experiments/`, `tests/`) at the repo root; see AGENTS.md §2.
-- **Live LXC Deployment (`root@10.0.0.224`)**: the repo is deployed and running at `/opt/selfheal` (compose project name `selfheal`, so volumes are `selfheal_*`).
-- **Python Environment**: Run the agent, simulator, and `pytest` from a host-side Python 3.12 `.venv` (`python3 -m venv .venv && .venv/bin/pip install ...`) **outside** `docker-compose.yml`.
-- **Secrets**: Never read, print, or commit `.env`. Reference `.env.example` (or `/opt/selfheal/.env.example`) when checking environment variable names.
+- **GitHub Repository**: [`BenjaminHospodar/bayesian-container-agent`](https://github.com/BenjaminHospodar/bayesian-container-agent) (`main` branch). Compose testbed under `infra/` (`docker-compose.yml`, `webapp/`, `prometheus/`, `grafana/`); agent packages (`agent/`, `simulator/`, `baselines/`, `experiments/`, `tests/`), `faults/`, and `demo/` at the repo root — see AGENTS.md §2. No `apps/` folder (single custom service).
+- **Live LXC Deployment (`root@10.0.0.224`)**: the repo is deployed at `/opt/selfheal`; Compose project directory is `/opt/selfheal/infra` (compose project name `selfheal`, so volumes are `selfheal_*`).
+- **Python Environment**: Run the agent, simulator, and `pytest` from a host-side Python 3.12 `.venv` (`python3 -m venv .venv && .venv/bin/pip install ...`) **outside** `infra/docker-compose.yml`.
+- **Secrets**: Never read, print, or commit `.env`. Reference `infra/.env.example` (or `/opt/selfheal/infra/.env.example`) when checking environment variable names.
 
 ### Standard Verification Loop
 Before concluding any code change:
@@ -21,15 +21,15 @@ Before concluding any code change:
    cd /opt/selfheal
    ./faults/inject.py reset     # reverts faults, removes fault sidecars, WEBAPP_TAG=v1, restores CPU/mem limits
    ./faults/inject.py status    # no active faults + webapp probe OK
-   docker compose ps
+   docker compose -f infra/docker-compose.yml --project-directory infra ps
    ```
-   Always leave the live stack clean and unthrottled (`RESTART_POLICY=no`, webapp on `selfheal-webapp:v1`, limits as in `docker-compose.yml`) after fault-injection tests. Don't run `docker compose up -d` for all services at once after a `hang`: start them one by one with `--no-deps` (which is what `reset` does).
+   Always leave the live stack clean and unthrottled (`RESTART_POLICY=no`, webapp on `selfheal-webapp:v1`, limits as in `infra/docker-compose.yml`) after fault-injection tests. Don't run `docker compose up -d` for all services at once after a `hang`: start them one by one with `--no-deps` (which is what `reset` does).
 
 ### Fault injection & training data
 - **`faults/inject.py`** is the only fault tool (stdlib Python, run as root on the LXC): `list`, `inject`, `status`, `revert`, `reset`, and seeded `run` episodes that write ground truth to `faults/logs/episodes.jsonl`. See `README.md` §4 and `HOW-IT-WORKS.md`.
 - **`faults/collect.py`** turns episodes + Prometheus + saved container logs into `faults/data/steps.csv` / `episodes.csv` (README §5).
 - `faults/logs/`, `faults/data/`, `faults/state/` exist only on the LXC (gitignored, excluded from the deploy rsync). Never delete them; check `pgrep -af 'inject\.py run'` before touching the stack, since collection runs take hours.
-- A bad deploy is the `selfheal-webapp:v2` image (regression baked in at build time), not an env var; roll back with `WEBAPP_TAG=v1 docker compose up -d --no-deps webapp`.
+- A bad deploy is the `selfheal-webapp:v2` image (regression baked in at build time), not an env var; roll back with `(cd infra && WEBAPP_TAG=v1 docker compose up -d --no-deps webapp)`.
 - Pushing to `main` redeploys the LXC via `.github/workflows/deploy-infra.yml` (self-hosted runner, user `ghrunner`, which must own `/opt/selfheal`), except pushes that only touch `experiments/results/` or `*.md`. The LaTeX report is in [`BenjaminHospodar/comp3106-report`](https://github.com/BenjaminHospodar/comp3106-report), not this repo.
 
 ### Implementation Priorities for Claude Code

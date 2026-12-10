@@ -1,5 +1,6 @@
-# Secrets & local environment
+# Secrets & local environment (compose project dir is infra/)
 .env
+infra/.env
 
 # Runtime & media mounts
 media/
