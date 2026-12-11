@@ -194,8 +194,13 @@ class BNDiagnosis:
     def bins(self, obs: dict) -> np.ndarray:
         return self.disc.transform_row(obs, self.features, self.ftypes)
 
-    def loglik(self, bins: np.ndarray) -> np.ndarray:
-        return self.L[:, np.arange(len(self.features)), bins].sum(axis=1) / self.temper
+    def loglik(self, bins: np.ndarray, weights: np.ndarray | None = None) -> np.ndarray:
+        """Tempered log-likelihood per hypothesis. `weights` (one per feature, in [0, 1]) scale
+        each feature's contribution: a power likelihood for partly stale evidence."""
+        per = self.L[:, np.arange(len(self.features)), bins]
+        if weights is not None:
+            per = per * weights
+        return per.sum(axis=1) / self.temper
 
     def loglik_batch(self, B: np.ndarray) -> np.ndarray:
         """B: (N, F) bins -> (N, H) tempered log-likelihoods."""
@@ -265,18 +270,28 @@ class BeliefFilter:
             self.apply_action(action, target)
 
     def apply_action(self, action: str, target: str):
+        """Fixing `target` also clears components on its dependents in the same hypothesis:
+        downstream symptoms of an upstream fault get absorbed into compound hypotheses such as
+        redis:hang+webapp:cpu, and once redis is fixed the leftover webapp:cpu is a cascade
+        artefact, not a second fault (demo rehearsal: it led to two needless restarts). A
+        genuine second fault there shows up again in fresh evidence once the window turns over.
+        Clearing only half of it (q = 0.5) brought the needless restart back in log replays,
+        and q made no difference in the simulator, so it is cleared fully."""
         table = RESOLVE.get(action, {})
+        topo = self.bn.topology
+        down = set(topo.dependents(target)) if topo is not None and target in topo.services else set()
         nb = np.zeros_like(self.b)
         for i, h in enumerate(self.bn.hyps):
             comp = next(((p, c) for p, c in h if p == target), None)
             r = table.get(comp[1], 0.0) if comp else 0.0
             nb[i] += self.b[i] * (1 - r)
             if r:
-                nb[self.bn.index[h - {comp}]] += self.b[i] * r
+                rest = frozenset(x for x in h if x != comp and x[0] not in down)
+                nb[self.bn.index[rest]] += self.b[i] * r
         self.b = nb / nb.sum()
 
-    def update(self, bins: np.ndarray):
-        lp = np.log(np.maximum(self.b, 1e-300)) + self.bn.loglik(bins)
+    def update(self, bins: np.ndarray, weights: np.ndarray | None = None):
+        lp = np.log(np.maximum(self.b, 1e-300)) + self.bn.loglik(bins, weights)
         lp -= lp.max()
         p = np.exp(lp)
         self.b = p / p.sum()

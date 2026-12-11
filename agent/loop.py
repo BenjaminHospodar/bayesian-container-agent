@@ -12,6 +12,9 @@ import json
 import time
 from pathlib import Path
 
+import numpy as np
+
+from agent import features as F
 from agent.bn_diagnosis import BeliefFilter, BNDiagnosis
 from agent.discretize import BIN_NAMES, NORMAL
 from agent.meu_planner import MEUPlanner
@@ -20,6 +23,25 @@ from agent.paths import DEFAULT_STATE_FILE, REPO_ROOT
 ROOT = REPO_ROOT
 DEFAULT_MODEL = ROOT / "agent" / "artifacts" / "model.json"
 KEY_METRICS = ["webapp_err_ratio", "webapp_p95_s", "webapp_req_rate", "lxc_cpu_cores"]
+WINDOW_TICKS = F.WINDOW_S // F.STEP_S
+
+
+def evidence_weights(bn: BNDiagnosis, since_action: int, window_ticks: int = WINDOW_TICKS):
+    """Per-feature likelihood weights for the tick `since_action` ticks after an executed action.
+
+    The belief already absorbed the pre-action evidence, and apply_action() then moved mass to
+    "fixed". Windowed features (rates, log counts, p95 over the trailing 30 s) keep showing the
+    pre-action symptoms until the window has turned over, plus the action's own disruption
+    (restart downtime, hung requests that complete after an unpause). Counting them again
+    re-applies the old symptoms against the post-action state: live, the belief drifted to
+    whatever still matched them (redis:net_delay+webapp:mem after a webapp redeploy) and the
+    agent acted again the moment the cooldown lifted (overnight run, demo rehearsal, Dec 10).
+    So for ticks 1..W after an action, windowed features get weight 0 and only instant gauges
+    (running, reachable, ...) update the belief. The planner judges the outcome at W + 1, on the
+    first fully post-action window. Returns None (full weight) otherwise."""
+    if not 1 <= since_action <= window_ticks:
+        return None
+    return np.array([1.0 if t in F.INSTANT_FTYPES else 0.0 for t in bn.ftypes])
 
 
 class Agent:
@@ -37,6 +59,7 @@ class Agent:
             self.sig = bn.topology.signature()
             self.filter = BeliefFilter(bn, p_stay)
         self.last: tuple[str, str | None] = ("noop", None)
+        self.acted_at = -10**9                       # tick of the last executed action
         self.history: list[dict] = []
 
     def _sync_topology(self):
@@ -54,7 +77,9 @@ class Agent:
         obs = self.backend.observe()
         bins = self.bn.bins(obs)
         self.filter.predict(*self.last)
-        b = self.filter.update(bins)
+        since = self.tick - self.acted_at
+        weights = evidence_weights(self.bn, since)
+        b = self.filter.update(bins, weights)
         outcomes = self.planner.observe_outcomes(self.bn, b, self.tick)
         choice = self.planner.decide(self.bn, b, topo, self.tick)
         result = {"ok": True, "detail": "noop"}
@@ -64,11 +89,15 @@ class Agent:
             self.planner.record(choice.action, choice.target, self.tick)
         self.last = (choice.action, choice.target) if (choice.action != "noop" and result.get("ok")
                                                        and not self.dry_run) else ("noop", None)
+        if self.last[0] != "noop":
+            self.acted_at = self.tick
         marg = self.bn.marginals(b)
         rec = {
             "timestamp": self.backend.now(), "tick": self.tick, "episode": self.episode,
             "topology": {s: {"priority": topo.priority(s), "depends_on": topo.services[s].depends_on}
                          for s in topo.names} if onboarded else None,
+            # ticks since the last action while windowed evidence is held back as stale, else None
+            "evidence_stale_for": None if weights is None else since,
             "metrics": {k: obs.get(k) for k in KEY_METRICS + [f"{s}_running" for s in topo.names]},
             "evidence": {f: {"value": obs.get(f), "bin": BIN_NAMES[x]}
                          for f, x in zip(self.bn.features, bins) if x != NORMAL},

@@ -38,6 +38,10 @@ EXTRA_FEATURES = [
     "redis_used_vs_maxmemory", "redis_ops_rate", "redis_rejected_rate",
 ]
 HOST_FEATURES = ["lxc_cpu_cores"]
+# Feature types read as instant gauges (collect.queries). Every other feature is a rate, deriv or
+# log count over the trailing WINDOW_S, so right after an action it still mostly describes the
+# state *before* the action (see agent.loop.evidence_weights).
+INSTANT_FTYPES = {"running", "mem_pct", "reachable", "connections", "used_vs_maxmemory"}
 # Feature types that react to host-wide CPU contention, whoever causes it.
 HOST_SENSITIVE_FTYPES = {"p95_s", "p50_s", "lxc_cpu_cores"}
 PREFIX_ALIASES = {"pg": "postgres"}
