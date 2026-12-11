@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pandas as pd
 
 from agent.causes import parse_label
-
-ROOT = Path(__file__).resolve().parent.parent
-STEPS_CSV = ROOT / "faults" / "data" / "steps.csv"
+from agent.paths import STEPS_CSV
 TRAIN_SERVICES = ["jellyfin", "postgres", "redis", "webapp"]
 # Training-time topology = the compose labels the data was collected under.
 TRAIN_TOPOLOGY = [

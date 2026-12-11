@@ -12,8 +12,9 @@ import subprocess
 
 from agent.discovery import Topology, is_protected
 from agent.dockercli import DockerCLI
+from agent.paths import INFRA_ROOT
 
-DEFAULT_WORKDIR = "/opt/selfheal"
+DEFAULT_WORKDIR = str(INFRA_ROOT)
 
 
 class DockerActuator:

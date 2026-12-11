@@ -32,8 +32,8 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent          # /opt/selfheal
-FAULTS_DIR = ROOT / "faults"
+FAULTS_DIR = Path(__file__).resolve().parent
+ROOT = FAULTS_DIR.parent                               # infra/ (docker compose root)
 STATE_FILE = FAULTS_DIR / "state" / "active.json"
 LOG_DIR = FAULTS_DIR / "logs"
 PROJECT = "selfheal"

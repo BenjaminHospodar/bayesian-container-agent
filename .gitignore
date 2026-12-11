@@ -49,9 +49,9 @@ report/*.lot
 !README.md
 
 # Fault-injection runtime (LXC only)
-faults/logs/
-faults/data/
-faults/state/
+infra/faults/logs/
+infra/faults/data/
+infra/faults/state/
 
 # Agent / experiment run artifacts (audit logs, per-row outputs). Summaries + figures are committed.
 runs/

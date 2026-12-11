@@ -28,8 +28,8 @@ jobs:
             exit 1
           fi
           if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])) else 1)' \
-               /opt/selfheal/faults/state/active.json 2>/dev/null; then
-            echo "::error::faults are still active (faults/state); run ./faults/inject.py reset first"
+               /opt/selfheal/infra/faults/state/active.json 2>/dev/null; then
+            echo "::error::faults are still active (infra/faults/state); run ./infra/faults/inject.py reset first"
             exit 1
           fi
 
@@ -46,13 +46,13 @@ jobs:
           rsync -a --delete \
             --exclude .env \
             --exclude media/ \
-            --exclude faults/logs/ \
-            --exclude faults/data/ \
-            --exclude faults/state/ \
+            --exclude infra/faults/logs/ \
+            --exclude infra/faults/data/ \
+            --exclude infra/faults/state/ \
             --exclude __pycache__/ \
             --exclude .git/ \
             --exclude .venv \
             --exclude runs/ \
             "$GITHUB_WORKSPACE/repo/" /opt/selfheal/
-          cd /opt/selfheal
+          cd /opt/selfheal/infra
           docker compose up -d --build

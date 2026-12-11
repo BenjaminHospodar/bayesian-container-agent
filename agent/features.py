@@ -13,10 +13,13 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-from faults import collect  # noqa: E402  (stdlib-only module; no side effects on import)
+from agent.paths import INFRA_ROOT, REPO_ROOT
+
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+if str(INFRA_ROOT) not in sys.path:
+    sys.path.insert(0, str(INFRA_ROOT))
+from faults import collect  # noqa: E402  (infra/faults/collect.py; stdlib only)
 
 WINDOW_S = 30      # trailing window used by collect.py (--window default)
 STEP_S = 5         # tick length = Prometheus scrape interval

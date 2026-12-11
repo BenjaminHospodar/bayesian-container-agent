@@ -10,11 +10,12 @@ from agent import features as F
 from agent.actuators.docker_actuator import DockerActuator
 from agent.discovery import Topology, discover
 from agent.dockercli import DockerCLI
+from agent.paths import DEFAULT_STATE_FILE
 
 
 class LiveBackend:
     def __init__(self, prom: str = "http://localhost:9090", remote: str | None = None,
-                 state_file: str = "/opt/selfheal/faults/state/active.json",
+                 state_file: str = str(DEFAULT_STATE_FILE),
                  window_s: int = F.WINDOW_S):
         self.prom, self.remote, self.state_file, self.window_s = prom, remote, state_file, window_s
         self.cli = DockerCLI(remote)
